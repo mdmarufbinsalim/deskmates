@@ -11,7 +11,7 @@ static const ActionInfo ACTIONS[] = {
     {"Walk", 0xe3b9, TRAVEL_LIMIT, TRAVEL_LIMIT, MOVES_TO_TARGET | ENDS_ON_ARRIVAL},
     {"Run", 0xe1b4, TRAVEL_LIMIT, TRAVEL_LIMIT, MOVES_TO_TARGET | ENDS_ON_ARRIVAL},
     {"Sit", 0xe2c0, 3, 6, 0},
-    {"Sleep", 0xe11e, 10, 20, EYES_CLOSED},
+    {"Sleep", 0xe11e, 10, 20, EYES_CLOSED | MIRRORED},
     {"Jump", 0xe04a, HOP_TIME, HOP_TIME, 0},
     {"Pounce", 0xe0ac, POUNCE_TIME, POUNCE_TIME, MOVES_TO_TARGET},
     {"Stretch", 0xe1c6, 2.5f, 2.5f, EYES_CLOSED},

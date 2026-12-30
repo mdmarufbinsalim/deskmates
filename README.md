@@ -146,7 +146,8 @@ It then shows up in the menu and works with `make run CHARACTER=<name>`.
 2. Add its row to the table in [`action.cpp`](src/animation/action.cpp), in the
    same order as the enum.
 3. Animate it in [`quadruped.cpp`](src/animation/quadruped.cpp) or
-   [`biped.cpp`](src/animation/biped.cpp).
+   [`biped.cpp`](src/animation/biped.cpp). The cat has its own version of some
+   actions in [`feline.cpp`](src/animation/feline.cpp).
 4. Add it to the habits of the characters that should do it.
 
 ## Code layout

@@ -189,7 +189,7 @@ static CharacterModel loadModel() {
 }
 
 Character cat() {
-    return {"Cat", {96, 165, 255, 255}, loadModel, animateQuadruped, 100, 300, {0.4f, 2.0f, 0.3f},
+    return {"Cat", {96, 165, 255, 255}, loadModel, animateFeline, 100, 300, {0.4f, 2.0f, 0.3f},
             {Action::Walk, Action::Walk, Action::Run, Action::Idle, Action::Sit, Action::Groom,
              Action::Groom, Action::Stretch, Action::Sleep, Action::Sleep}};
 }

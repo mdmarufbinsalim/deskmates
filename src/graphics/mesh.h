@@ -16,5 +16,18 @@ struct MeshData {
     Mesh upload();
 };
 
+// Curves whatever lies between `start` and `start + length` along an axis, turning
+// what comes after it by `angle` towards another axis.
+struct Bend {
+    Vector3 along, towards;
+    float start, length, angle;
+};
+
+// For everything drawn with the material until it is set again.
+void setBend(const Material &material, const Bend &bend);
+Vector3 bendPoint(const Bend &bend, Vector3 point);
+// How far the bend has turned at a point.
+float bendAngle(const Bend &bend, Vector3 point);
+
 Material loadVoxelMaterial();
 Material loadSmoothMaterial();

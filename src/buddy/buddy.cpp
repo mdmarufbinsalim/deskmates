@@ -148,6 +148,7 @@ static void updateSprings(Buddy &buddy, Vector2 moved, float dt) {
 static void updatePose(Buddy &buddy, float dt) {
     const Character &character = *buddy.character;
     Pose goal = character.animate(buddy.action, buddy.actionTime, buddy.stride, character.tail);
+    if (actionInfo(buddy.action).has(MIRRORED) && buddy.restYaw < 0) goal = mirror(goal);
     buddy.pose = blend(buddy.pose, goal, fminf(BLEND_SPEED * dt, 1));
 }
 

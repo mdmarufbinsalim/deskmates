@@ -19,6 +19,7 @@ enum ActionFlags : unsigned {
     ENDS_ON_ARRIVAL = 1 << 1,
     SPINS = 1 << 2,
     EYES_CLOSED = 1 << 3,
+    MIRRORED = 1 << 4,  // animated for facing right, swapped when facing left
 };
 
 struct ActionInfo {

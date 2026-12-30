@@ -14,4 +14,6 @@ using Animator = Pose (*)(Action action, float time, float stride, const TailSty
 
 // Actions a body can't do fall back to idling.
 Pose animateQuadruped(Action action, float time, float stride, const TailStyle &tail);
+// A quadruped with a supple spine that curls up to sleep.
+Pose animateFeline(Action action, float time, float stride, const TailStyle &tail);
 Pose animateBiped(Action action, float time, float stride, const TailStyle &tail);

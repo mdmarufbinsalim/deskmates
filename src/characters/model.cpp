@@ -1,4 +1,5 @@
 #include "characters/model.h"
+#include "graphics/mesh.h"
 #include "raymath.h"
 
 #include <initializer_list>
@@ -28,20 +29,45 @@ Vector3 gripPoint(const CharacterModel &model, const Pose &pose, float yaw) {
 
 void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, bool eyesClosed) {
     const Rig &rig = model.rig;
+    const Material &material = model.material;
     Matrix body = bodyJoint(rig, pose, yaw);
-    DrawMesh(model.body, model.material, body);
+    // The spine bends between the hips and the shoulders, and takes the head and
+    // front limbs along.
+    float hips = rig.limbs[2].z, shoulders = rig.limbs[0].z;
+    Bend spine = {{0, 0, 1}, {1, 0, 0}, hips, shoulders - hips, pose.spineCurl};
+    Vector3 neck = bendPoint(spine, rig.head);
+    Vector2 downhill = Vector2Scale(Vector2Normalize({neck.x, neck.z}), pose.slump);
+    auto attach = [&](Vector3 point) {
+        point = bendPoint(spine, point);
+        point.y = point.y * (1 - pose.flatten) - point.x * downhill.x - point.z * downhill.y;
+        return point;
+    };
+    Matrix slope = MatrixScale(1, 1 - pose.flatten, 1);
+    slope.m1 = -downhill.x;
+    slope.m9 = -downhill.y;
+    setBend(material, spine);
+    DrawMesh(model.body, material, MatrixMultiply(slope, body));
 
-    Vector3 head = {rig.head.x, rig.head.y - pose.headDrop, rig.head.z};
-    DrawMesh(eyesClosed ? model.headEyesClosed : model.head, model.material,
-             joint(head, pose.headPitch, pose.headYaw, body));
-    DrawMesh(model.tail, model.material, joint(rig.tail, pose.tailPitch, pose.tailYaw, body));
+    setBend(material, {});
+    neck = attach(rig.head);
+    neck.y -= pose.headDrop;
+    DrawMesh(eyesClosed ? model.headEyesClosed : model.head, material,
+             joint(neck, pose.headPitch, pose.headYaw + bendAngle(spine, rig.head), body));
 
+    Vector3 root = attach(rig.tail);
+    root.y -= pose.tailDrop;
+    setBend(material, {{0, 0, -1}, {-1, 0, 0}, 0, 5, pose.tailCurl});
+    DrawMesh(model.tail, material, joint(root, pose.tailPitch, pose.tailYaw, body));
+
+    setBend(material, {{0, -1, 0}, {0, 0, 1}, rig.hipHeight * 0.8f, 0.8f, pose.wristBend});
     for (int i = 0; i < 4; i++) {
-        Matrix limb = joint(rig.limbs[i], pose.limbs[i], 0, body);
+        Matrix limb = joint(attach(rig.limbs[i]), pose.limbs[i],
+                            bendAngle(spine, rig.limbs[i]), body);
         if (i < 2) {
             float raise = i == 0 ? pose.armRaise[i] : -pose.armRaise[i];
             limb = MatrixMultiply(MatrixRotateZ(raise), limb);
         }
-        DrawMesh(i < 2 ? model.frontLimb : model.backLimb, model.material, limb);
+        DrawMesh(i < 2 ? model.frontLimb : model.backLimb, material, limb);
     }
+    setBend(material, {});
 }

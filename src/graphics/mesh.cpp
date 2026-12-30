@@ -1,4 +1,5 @@
 #include "graphics/mesh.h"
+#include "raymath.h"
 
 static const char *VERTEX_SHADER = R"(#version 330
 in vec3 vertexPosition;
@@ -7,14 +8,28 @@ in vec4 vertexColor;
 in vec4 vertexTangent;
 uniform mat4 mvp;
 uniform mat4 matModel;
+uniform vec3 bend[3];  // the axes, then the start, length and angle
 out vec3 normal;
 out vec4 color;
 out vec4 hair;
 void main() {
-    normal = mat3(matModel) * vertexNormal;
+    vec3 position = vertexPosition, direction = vertexNormal;
+    // Keep in step with bendPoint.
+    if (abs(bend[2].z) > 0.01) {
+        float far = dot(position, bend[0]), side = dot(position, bend[1]);
+        float turned = clamp((far - bend[2].x) / bend[2].y, 0.0, 1.0) * bend[2].z;
+        float radius = bend[2].y / bend[2].z, c = cos(turned), s = sin(turned);
+        float before = min(far - bend[2].x, 0.0), after = max(far - bend[2].x - bend[2].y, 0.0);
+        position += bend[0] * (bend[2].x + before + radius * s + after * c - side * s - far) +
+                    bend[1] * (radius * (1.0 - c) + after * s + side * c - side);
+        float normalFar = dot(direction, bend[0]), normalSide = dot(direction, bend[1]);
+        direction += bend[0] * (normalFar * c - normalSide * s - normalFar) +
+                     bend[1] * (normalFar * s + normalSide * c - normalSide);
+    }
+    normal = mat3(matModel) * direction;
     color = vertexColor;
     hair = vertexTangent;
-    gl_Position = mvp * vec4(vertexPosition, 1.0);
+    gl_Position = mvp * vec4(position, 1.0);
 }
 )";
 
@@ -86,6 +101,32 @@ Mesh MeshData::upload() {
     mesh.vertices = mesh.normals = mesh.tangents = nullptr;
     mesh.colors = nullptr;
     return mesh;
+}
+
+void setBend(const Material &material, const Bend &bend) {
+    Vector3 values[3] = {bend.along, bend.towards, {bend.start, bend.length, bend.angle}};
+    SetShaderValueV(material.shader, GetShaderLocation(material.shader, "bend"), values,
+                    SHADER_UNIFORM_VEC3, 3);
+}
+
+// Tiny angles make a circle too large to calculate with.
+static bool isStraight(const Bend &bend) { return fabsf(bend.angle) <= 0.01f; }
+
+float bendAngle(const Bend &bend, Vector3 point) {
+    float far = Vector3DotProduct(point, bend.along);
+    return isStraight(bend) ? 0 : Clamp((far - bend.start) / bend.length, 0, 1) * bend.angle;
+}
+
+Vector3 bendPoint(const Bend &bend, Vector3 point) {
+    if (isStraight(bend)) return point;
+    float far = Vector3DotProduct(point, bend.along), side = Vector3DotProduct(point, bend.towards);
+    float turned = bendAngle(bend, point), radius = bend.length / bend.angle;
+    float c = cosf(turned), s = sinf(turned);
+    float before = fminf(far - bend.start, 0), after = fmaxf(far - bend.start - bend.length, 0);
+    float newFar = bend.start + before + radius * s + after * c - side * s;
+    float newSide = radius * (1 - c) + after * s + side * c;
+    return Vector3Add(point, Vector3Add(Vector3Scale(bend.along, newFar - far),
+                                        Vector3Scale(bend.towards, newSide - side)));
 }
 
 static Material loadMaterial(const char *fragmentShader) {
