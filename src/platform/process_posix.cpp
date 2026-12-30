@@ -11,11 +11,6 @@
 
 extern char **environ;
 
-std::filesystem::path executablePath() {
-    std::error_code error;
-    return std::filesystem::read_symlink("/proc/self/exe", error);
-}
-
 bool claimName(const std::string &name) {
     const char *runtime = std::getenv("XDG_RUNTIME_DIR");
     std::filesystem::path folder = runtime && *runtime ? runtime : "/tmp";

@@ -74,8 +74,32 @@ jobs:
             ${{ env.RENDERER }}
           if-no-files-found: error
 
+  macos:
+    runs-on: macos-latest
+    env:
+      ASSET: deskmates-macos
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        # For Apple and Intel processors in one file. Apple processors only run signed
+        # programs, and stripping breaks the signature.
+        run: |
+          cmake -B build -DDESKMATES_VERSION=$VERSION -DDESKMATES_ASSET=$ASSET \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+          cmake --build build --parallel
+          strip -x build/deskmates
+          codesign --force --sign - build/deskmates
+          mv build/deskmates $ASSET
+          lipo $ASSET -verify_arch arm64 x86_64
+          ./$ASSET --check-version $VERSION
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deskmates-macos
+          path: ${{ env.ASSET }}
+          if-no-files-found: error
+
   release:
-    needs: [linux, windows]
+    needs: [linux, windows, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write

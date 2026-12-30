@@ -62,6 +62,20 @@ Virtual machines and remote desktops often have no graphics driver with OpenGL
 [Mesa](https://mesa3d.org)) and restarts with it. This uses more of the
 processor.
 
+### macOS
+
+Needs macOS 11 or newer, on an Apple or Intel processor.
+
+Paste this into **Terminal** to install deskmates and start it:
+
+```sh
+d=~/Applications/deskmates.app/Contents/MacOS; mkdir -p $d && curl -fL -o $d/deskmates https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-macos && chmod +x $d/deskmates && (nohup $d/deskmates >/dev/null 2>&1 &)
+```
+
+To start it again later, open **deskmates** with Spotlight or from the
+**Applications** folder in your home folder. Use the command rather than a download
+in the browser, which macOS blocks because the program isn't signed by Apple.
+
 ### Start at login
 
 Right-click the character and click the switch next to Quit. Click it again to
@@ -84,6 +98,12 @@ Windows, in PowerShell:
 
 ```powershell
 Stop-Process -Name deskmates -Force -ErrorAction SilentlyContinue; Start-Sleep 1; Remove-Item "$env:LOCALAPPDATA\deskmates","$([Environment]::GetFolderPath('Programs'))\deskmates.lnk","$([Environment]::GetFolderPath('Startup'))\deskmates.lnk" -Recurse -Force -ErrorAction SilentlyContinue
+```
+
+macOS:
+
+```sh
+pkill -x deskmates; rm -rf ~/Applications/deskmates.app ~/Library/Application\ Support/deskmates ~/Library/LaunchAgents/io.github.mdmarufbinsalim.deskmates.plist
 ```
 
 If you put the program somewhere else, delete it there too.
@@ -109,8 +129,7 @@ opening it again does nothing. When it isn't running, you can also start a certa
 character from a terminal, such as `~/.local/bin/deskmates cat`. You can
 use any name from the table at the top, such as `yuki`.
 
-Clicks that miss the character go through to the window underneath. This works
-on Linux and Windows only.
+Clicks that miss the character go through to the window underneath.
 
 ## Build it yourself
 
@@ -133,12 +152,15 @@ cmake --build build --config Release
 build\Release\deskmates.exe
 ```
 
+On macOS, with Apple's command line tools (`xcode-select --install`) and
+[CMake](https://cmake.org/download), use the same `make run` as on Linux.
+
 Your own builds don't update themselves, add themselves to the app menu or
 remember the character.
 
 ## Releases
 
-Every push to `main` is built for Linux and Windows and published as a release by
+Every push to `main` is built for Linux, Windows and macOS and published as a release by
 [`release.yml`](.github/workflows/release.yml). Pushes that only change Markdown
 files are skipped.
 

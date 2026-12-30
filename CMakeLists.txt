@@ -40,14 +40,20 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(X11 REQUIRED)
     target_sources(deskmates PRIVATE
         src/platform/x11.cpp src/platform/process_posix.cpp src/platform/graphics_generic.cpp
-        src/platform/desktop_linux.cpp)
+        src/platform/desktop_linux.cpp src/platform/executable_linux.cpp)
     target_link_libraries(deskmates PRIVATE X11::X11 X11::Xext)
     # Fewer requirements for the system it runs on.
     target_link_options(deskmates PRIVATE -static-libstdc++ -static-libgcc)
+elseif(APPLE)
+    target_sources(deskmates PRIVATE
+        src/platform/mac.mm src/platform/process_posix.cpp src/platform/graphics_generic.cpp
+        src/platform/desktop_mac.cpp src/platform/executable_mac.cpp)
+    set_source_files_properties(src/platform/mac.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
+    target_link_libraries(deskmates PRIVATE "-framework Cocoa" "-framework CoreServices")
 else()
     target_sources(deskmates PRIVATE
         src/platform/generic.cpp src/platform/process_posix.cpp src/platform/graphics_generic.cpp
-        src/platform/desktop_generic.cpp)
+        src/platform/desktop_generic.cpp src/platform/executable_linux.cpp)
 endif()
 
 set(CHARACTER fox CACHE STRING "Character started by the run target")

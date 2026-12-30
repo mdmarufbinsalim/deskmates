@@ -42,6 +42,8 @@ app.
 - Windows without OpenGL 3.3 uses Mesa, packed by `cmake/software_renderer.cmake`
   and loaded by `src/platform/graphics_windows.cpp`. Set the environment variable
   `DESKMATES_SOFTWARE_RENDERER=1` on Windows to force it.
+- On macOS a window only follows the mouse while it has the focus, which the pet
+  rarely has. `src/platform/mac.mm` reports the mouse to it on every frame.
 - Name movement code after the body type (`quadruped`, `biped`), not after a
   character.
 - Write includes relative to `src`, such as `#include "menu/menu.h"`.

@@ -17,5 +17,5 @@ int runProgram(const std::filesystem::path &program, const std::vector<std::stri
 // Only returns if the program could not be started.
 void switchToProgram(const std::filesystem::path &program, const std::string &argument);
 
-// Replaces `file`. Uses curl, which comes with Windows and most Linux systems.
+// Replaces `file`. Uses curl, which comes with Windows, macOS and most Linux systems.
 bool downloadFile(const std::string &url, const std::filesystem::path &file);
