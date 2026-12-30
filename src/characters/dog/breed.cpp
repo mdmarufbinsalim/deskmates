@@ -52,7 +52,7 @@ static Color paintHead(const DogBreed &breed, Vector3 point, bool eyesClosed) {
         float reach = Vector3Length(across) / EYE_RADIUS;
         if (eyesClosed) {
             float x = across.x / EYE_RADIUS, y = across.y / EYE_RADIUS;
-            if (fabsf(x) < 1 && fabsf(y - (x * x * 0.4f - 0.3f)) < 0.2f) return EYE_LINE;
+            if (fabsf(x) < 1 && fabsf(y - (x * x * 0.4f - 0.3f)) < 0.2f) return breed.closedEye;
         } else if (reach < 1) {
             // Light comes from one side, so this isn't mirrored.
             Vector2 glint = {across.x * (point.x < 0 ? -1 : 1), across.y};

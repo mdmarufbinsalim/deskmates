@@ -16,6 +16,7 @@ struct DogBreed {
     float feathers = 1;  // the longer hair on the chest, the belly and the legs
     Color ear, earLining;
     Color iris;
+    Color closedEye = {52, 34, 30, 255};
     Color toes;
     // The colour of the coat at a point.
     Color (*head)(Vector3 point);
