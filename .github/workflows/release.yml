@@ -48,6 +48,7 @@ jobs:
     runs-on: windows-latest
     env:
       ASSET: deskmates-windows-x86_64.exe
+      RENDERER: software-renderer-windows-x86_64.zip
     defaults:
       run:
         shell: bash
@@ -59,10 +60,14 @@ jobs:
           cmake --build build --config Release --parallel
           mv build/Release/deskmates.exe $ASSET
           ./$ASSET --check-version $VERSION
+      - name: Pack the software renderer
+        run: cmake -DOUTPUT=$RENDERER -P cmake/software_renderer.cmake
       - uses: actions/upload-artifact@v7
         with:
           name: deskmates-windows-x86_64
-          path: ${{ env.ASSET }}
+          path: |
+            ${{ env.ASSET }}
+            ${{ env.RENDERER }}
           if-no-files-found: error
 
   release:

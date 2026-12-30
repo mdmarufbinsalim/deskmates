@@ -27,19 +27,22 @@ find_package(Threads REQUIRED)
 target_link_libraries(deskmates PRIVATE raylib Threads::Threads)
 
 if(WIN32)
-    target_sources(deskmates PRIVATE src/platform/windows.cpp src/platform/process_windows.cpp)
+    target_sources(deskmates PRIVATE
+        src/platform/windows.cpp src/platform/process_windows.cpp src/platform/graphics_windows.cpp)
     set_target_properties(deskmates PROPERTIES WIN32_EXECUTABLE ON)
     if(MSVC)
         target_link_options(deskmates PRIVATE /ENTRY:mainCRTStartup)
     endif()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(X11 REQUIRED)
-    target_sources(deskmates PRIVATE src/platform/x11.cpp src/platform/process_posix.cpp)
+    target_sources(deskmates PRIVATE
+        src/platform/x11.cpp src/platform/process_posix.cpp src/platform/graphics_generic.cpp)
     target_link_libraries(deskmates PRIVATE X11::X11 X11::Xext)
     # Fewer requirements for the system it runs on.
     target_link_options(deskmates PRIVATE -static-libstdc++ -static-libgcc)
 else()
-    target_sources(deskmates PRIVATE src/platform/generic.cpp src/platform/process_posix.cpp)
+    target_sources(deskmates PRIVATE
+        src/platform/generic.cpp src/platform/process_posix.cpp src/platform/graphics_generic.cpp)
 endif()
 
 set(CHARACTER fox CACHE STRING "Character started by the run target")

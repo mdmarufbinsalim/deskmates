@@ -1,5 +1,6 @@
 #include "update/updater.h"
 #include "platform/process.h"
+#include "update/releases.h"
 #include "version.h"
 
 #include <chrono>
@@ -10,7 +11,6 @@
 
 namespace fs = std::filesystem;
 
-const std::string RELEASES = "https://github.com/mdmarufbinsalim/deskmates/releases";
 const auto CHECK_INTERVAL = std::chrono::hours(6);
 
 static fs::path sibling(fs::path program, const char *suffix) {

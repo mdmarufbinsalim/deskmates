@@ -34,22 +34,37 @@ If `~/.local/bin` is in your `PATH`, `deskmates` is enough.
 
 Needs 64-bit Windows 10 or 11.
 
-1. Download
-   [deskmates-windows-x86_64.exe](https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe).
-2. Move it to a folder of your own, such as `Documents`. It can't update itself
-   in `Program Files`.
-3. Double-click it. The program isn't signed, so Windows may show a warning:
-   choose **More info**, then **Run anyway**.
-
-To start with another character, run it from a terminal in that folder:
+Open **PowerShell** and paste:
 
 ```powershell
-.\deskmates-windows-x86_64.exe cat
+mkdir "$env:LOCALAPPDATA\deskmates" -Force
+curl.exe -fL -o "$env:LOCALAPPDATA\deskmates\deskmates.exe" https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe
 ```
+
+Then run:
+
+```powershell
+& "$env:LOCALAPPDATA\deskmates\deskmates.exe"        # the fox
+& "$env:LOCALAPPDATA\deskmates\deskmates.exe" cat    # or dog, or girl
+```
+
+You can also download
+[deskmates-windows-x86_64.exe](https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe)
+in your browser and double-click it. The program isn't signed, so Windows may
+show a warning: choose **More info**, then **Run anyway**. Don't put it in
+`Program Files`, where it can't update itself.
+
+#### Without a graphics card
+
+Virtual machines and remote desktops often have no graphics driver with OpenGL
+3.3. deskmates then offers to download a software renderer (23 MB,
+[Mesa](https://mesa3d.org)) and restarts with it. This uses more of the
+processor.
 
 ### Uninstall
 
-Quit deskmates and delete the program. It stores nothing else.
+Quit deskmates and delete the program. On Windows, also delete the folder
+`%LOCALAPPDATA%\deskmates` if it exists.
 
 ## Updates
 
@@ -127,7 +142,8 @@ It then shows up in the menu and works with `make run CHARACTER=<name>`.
 | `update` | Finding and installing new versions |
 | `platform` | Windows, processes and downloads for each operating system |
 
-## Fonts
+## Licences of included work
 
-The bundled fonts have their own licences: [Inter](assets/inter-LICENSE.txt) and
-[Lucide icons](assets/icons-LICENSE.txt).
+The bundled fonts, [Inter](assets/inter-LICENSE.txt) and
+[Lucide icons](assets/icons-LICENSE.txt), and the optional software renderer,
+[Mesa](assets/mesa-LICENSE.txt), have their own licences.

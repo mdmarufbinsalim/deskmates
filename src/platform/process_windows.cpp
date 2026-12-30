@@ -1,4 +1,4 @@
-#include "platform/process.h"
+#include "platform/process_windows.h"
 
 #define WIN32_LEAN_AND_MEAN
 #ifndef NOMINMAX
@@ -27,8 +27,8 @@ static bool start(const std::filesystem::path &program, const std::vector<std::s
     return true;
 }
 
-static int runIn(const std::filesystem::path &folder, const std::filesystem::path &program,
-                 const std::vector<std::string> &arguments) {
+int runIn(const std::filesystem::path &folder, const std::filesystem::path &program,
+          const std::vector<std::string> &arguments) {
     PROCESS_INFORMATION process = {};
     if (!start(program, arguments, folder, process)) return -1;
     WaitForSingleObject(process.hProcess, INFINITE);
@@ -36,6 +36,13 @@ static int runIn(const std::filesystem::path &folder, const std::filesystem::pat
     GetExitCodeProcess(process.hProcess, &code);
     CloseHandle(process.hProcess);
     return (int)code;
+}
+
+std::filesystem::path systemProgram(const wchar_t *name) {
+    wchar_t folder[MAX_PATH];
+    UINT length = GetSystemDirectoryW(folder, MAX_PATH);
+    if (length == 0 || length >= MAX_PATH) return {};
+    return std::filesystem::path(folder) / name;
 }
 
 std::filesystem::path executablePath() {
@@ -55,11 +62,7 @@ void switchToProgram(const std::filesystem::path &program, const std::string &ar
 }
 
 bool downloadFile(const std::string &url, const std::filesystem::path &file) {
-    wchar_t system[MAX_PATH];
-    UINT length = GetSystemDirectoryW(system, MAX_PATH);
-    if (length == 0 || length >= MAX_PATH) return false;
-    // Run in the file's folder, as curl may not understand a path with special characters.
-    return runIn(file.parent_path(), std::filesystem::path(system) / L"curl.exe",
+    return runIn(file.parent_path(), systemProgram(L"curl.exe"),
                  {"--fail", "--silent", "--location", "--proto", "=https",
                   "--connect-timeout", "15", "--max-time", "600",
                   "--output", file.filename().u8string(), url}) == 0;

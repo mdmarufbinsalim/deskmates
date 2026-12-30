@@ -1,5 +1,6 @@
 #include "app.h"
 #include "characters/roster.h"
+#include "platform/graphics.h"
 #include "raylib.h"
 #include "version.h"
 
@@ -22,5 +23,6 @@ int main(int argc, char **argv) {
                  characterNames().c_str());
         return 1;
     }
+    if (!prepareGraphics(CHARACTERS[character].name)) return 1;
     return runApp(character);
 }
