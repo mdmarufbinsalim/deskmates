@@ -5,45 +5,96 @@ on top of your other windows, and wander across all your monitors.
 
 There are four to choose from: a fox, a cat, a dog and a girl.
 
-## Run it
+## Install
 
-You need CMake 3.16 or newer, a C++17 compiler, and an internet connection for
-the first build, which downloads [raylib](https://github.com/raysan5/raylib).
+Every download is a single program with nothing else to set up. All versions are
+on the [releases page](https://github.com/mdmarufbinsalim/deskmates/releases).
 
-On Linux you also need X11 and the OpenGL and X11 development files. On Debian
-or Ubuntu:
+### Linux
 
-```sh
-sudo apt install build-essential cmake libgl-dev libx11-dev libxext-dev
-```
-
-Then:
+Needs X11, or a Wayland desktop with XWayland, and a system from 2022 or newer,
+such as Ubuntu 22.04, Debian 12 or Fedora 36.
 
 ```sh
-make run                  # the fox
-make run CHARACTER=cat    # or dog, or girl
+mkdir -p ~/.local/bin
+curl -fL -o ~/.local/bin/deskmates https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-linux-$(uname -m | sed s/aarch64/arm64/)
+chmod +x ~/.local/bin/deskmates
 ```
 
-Without `make`, for example on Windows:
+This picks the right version for Intel, AMD and 64-bit ARM computers. Then run:
 
 ```sh
-cmake -B build
-cmake --build build --config Release
+~/.local/bin/deskmates        # the fox
+~/.local/bin/deskmates cat    # or dog, or girl
 ```
 
-This builds a `deskmates` program that takes the character's name as an
-optional argument.
+If `~/.local/bin` is in your `PATH`, `deskmates` is enough.
+
+### Windows
+
+Needs 64-bit Windows 10 or 11.
+
+1. Download
+   [deskmates-windows-x86_64.exe](https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe).
+2. Move it to a folder of your own, such as `Documents`. It can't update itself
+   in `Program Files`.
+3. Double-click it. The program isn't signed, so Windows may show a warning:
+   choose **More info**, then **Run anyway**.
+
+To start with another character, run it from a terminal in that folder:
+
+```powershell
+.\deskmates-windows-x86_64.exe cat
+```
+
+### Uninstall
+
+Quit deskmates and delete the program. It stores nothing else.
+
+## Updates
+
+deskmates looks for a new version when it starts and every six hours. When there
+is one, the menu has an **Update** button next to Quit. It downloads the new
+version, then restarts. On Linux this needs `curl`.
 
 ## Controls
 
 | Input | Result |
 |---|---|
 | Click | The character hops |
-| Double-click | Opens the menu: pick an action, switch character or quit |
-| Right-click | Quits |
+| Right-click | Opens the menu: pick an action, switch character, update or quit |
+| Right-click again, or click outside the buttons | Closes the menu |
 
 Clicks that miss the character go through to the window underneath. This works
 on Linux and Windows only.
+
+## Build it yourself
+
+You need CMake 3.16 or newer, a C++17 compiler, and an internet connection for
+the first build, which downloads [raylib](https://github.com/raysan5/raylib).
+
+On Debian or Ubuntu:
+
+```sh
+sudo apt install build-essential cmake libgl-dev libx11-dev libxext-dev
+make run                  # the fox
+make run CHARACTER=cat    # or dog, or girl
+```
+
+On Windows, with Visual Studio's C++ tools:
+
+```sh
+cmake -B build
+cmake --build build --config Release
+build\Release\deskmates.exe
+```
+
+Your own builds don't update themselves.
+
+## Releases
+
+Every push to `main` is built for Linux and Windows and published as a release by
+[`release.yml`](.github/workflows/release.yml).
 
 ## Add a character
 
@@ -73,7 +124,8 @@ It then shows up in the menu and works with `make run CHARACTER=<name>`.
 | `buddy` | What a character does on the desktop, and how it is drawn |
 | `menu` | The circular menu |
 | `graphics` | Voxel meshes and smooth canvases |
-| `platform` | Window handling for each operating system |
+| `update` | Finding and installing new versions |
+| `platform` | Windows, processes and downloads for each operating system |
 
 ## Fonts
 

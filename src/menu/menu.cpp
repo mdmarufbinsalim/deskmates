@@ -11,6 +11,7 @@ const float OPEN_TIME = 0.32f;
 const float CLOSE_TIME = 0.16f;
 const float AWAY_LIMIT = 3.0f;
 const int ICON_POWER = 0xe140;
+const int ICON_DOWNLOAD = 0xe0b2;
 
 static Font loadFont(const unsigned char *data, int size, int pixels, int *codepoints, int count) {
     Font font = LoadFontFromMemory(".ttf", data, size, pixels * SMOOTHING, codepoints, count);
@@ -22,7 +23,7 @@ Menu loadMenu(const std::vector<CharacterModel> &models) {
     Menu menu = {};
     menu.text = loadFont(INTER_TTF, sizeof(INTER_TTF), TEXT_SIZE, nullptr, 0);
 
-    std::vector<int> icons = {ICON_POWER};
+    std::vector<int> icons = {ICON_POWER, ICON_DOWNLOAD};
     for (int i = 0; i < ACTION_COUNT; i++) icons.push_back(actionInfo((Action)i).icon);
     menu.icons = loadFont(ICONS_TTF, sizeof(ICONS_TTF), ICON_SIZE, icons.data(), (int)icons.size());
 
@@ -46,7 +47,8 @@ static std::vector<Action> availableActions(const Character &character) {
     return actions;
 }
 
-static std::vector<MenuButton> createButtons(const Character &character) {
+static std::vector<MenuButton> createButtons(const Character &character,
+                                             const std::string &updateLabel) {
     std::vector<MenuButton> buttons;
     std::vector<Action> actions = availableActions(character);
     for (size_t i = 0; i < actions.size(); i++) {
@@ -60,6 +62,9 @@ static std::vector<MenuButton> createButtons(const Character &character) {
                            -90 + (i - (count - 1) / 2.0f) * DOCK_STEP, DOCK_DISTANCE, 24, 0});
     buttons.push_back({{MenuChoice::Quit, Action::Idle, 0}, "Quit", ICON_POWER,
                        90, DOCK_DISTANCE, 19, 0});
+    if (!updateLabel.empty())
+        buttons.push_back({{MenuChoice::Update, Action::Idle, 0}, updateLabel, ICON_DOWNLOAD,
+                           90 - DOCK_STEP, DOCK_DISTANCE, 19, 0});
     return buttons;
 }
 
@@ -67,7 +72,7 @@ void openMenu(Menu &menu, int character) {
     menu.open = true;
     menu.awayTime = 0;
     menu.character = character;
-    menu.buttons = createButtons(CHARACTERS[character]);
+    menu.buttons = createButtons(CHARACTERS[character], menu.updateLabel);
 }
 
 MenuChoice updateMenu(Menu &menu, Vector2 mouse, bool mouseInside, bool clicked, float dt) {

@@ -11,6 +11,10 @@ character or an action.
 - `make run CHARACTER=cat`: start another character. Don't add a make target
   per character.
 
+Every push to `main` publishes a release that users are offered as an update, so
+only push there what is ready for them. The asset names and `version.txt` in
+`.github/workflows/release.yml` must stay as they are: installed copies use them.
+
 There are no automated tests. After a change, build and check it in the running
 app.
 
@@ -21,6 +25,10 @@ app.
 - One file per character in `src/characters`, listed in `roster.cpp`.
 - Rows in the table in `src/animation/action.cpp` follow the order of the
   `Action` enum.
+- `assets/icons.ttf` holds only the Lucide icons in use. A new icon has to be
+  added to it: subset `lucide.ttf` from the `lucide-static` npm package with
+  `pyftsubset --no-hinting --recalc-bounds --drop-tables+=GSUB,GPOS,GDEF`,
+  listing the old and new codepoints.
 - Name movement code after the body type (`quadruped`, `biped`), not after a
   character.
 - Write includes relative to `src`, such as `#include "menu/menu.h"`.

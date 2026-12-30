@@ -4,19 +4,20 @@
 #include "characters/model.h"
 #include "raylib.h"
 
+#include <string>
 #include <vector>
 
 const float MENU_RADIUS = 212;
 
 struct MenuChoice {
-    enum Type { None, Close, Quit, Perform, Switch } type;
+    enum Type { None, Close, Quit, Update, Perform, Switch } type;
     Action action;
     int character;
 };
 
 struct MenuButton {
     MenuChoice choice;
-    const char *label;
+    std::string label;
     int icon;
     float angle, distance, radius;
     float hover;
@@ -27,6 +28,7 @@ struct Menu {
     std::vector<RenderTexture2D> portraits;
     std::vector<MenuButton> buttons;
     int character;
+    std::string updateLabel;  // shows an update button unless empty
     bool open;
     float progress;  // 0 closed, 1 open
     float awayTime;

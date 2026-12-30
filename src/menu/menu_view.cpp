@@ -82,7 +82,7 @@ static void drawLabel(const Menu &menu, float opacity) {
     for (const MenuButton &button : menu.buttons)
         if (button.hover > 0.3f && (!hovered || button.hover > hovered->hover)) hovered = &button;
 
-    const char *text = hovered ? hovered->label : CHARACTERS[menu.character].name;
+    const char *text = hovered ? hovered->label.c_str() : CHARACTERS[menu.character].name;
     Vector2 size = MeasureTextEx(menu.text, text, TEXT_SIZE, 0);
     float width = roundf(size.x) + 22, height = 23, y = 65;
     DrawRectangleRounded({-width / 2, y, width, height}, 1, 24, Fade(GLASS, 0.94f * opacity));
@@ -108,9 +108,12 @@ void drawMenu(const Menu &menu) {
 
     float dockHalf = DOCK_STEP * (CHARACTERS.size() - 1) / 2.0f;
     drawDock(DOCK_INNER * grow, DOCK_OUTER * grow, -90 - dockHalf, -90 + dockHalf, glass, fade);
-    Vector2 quit = onCircle(90, DOCK_DISTANCE * grow);
-    drawDisc(quit, 25, glass);
-    drawOutline(quit, 25, 1, edge);
+    for (const MenuButton &button : menu.buttons) {
+        if (button.choice.type != MenuChoice::Quit && button.choice.type != MenuChoice::Update) continue;
+        Vector2 centre = onCircle(button.angle, button.distance * grow);
+        drawDisc(centre, 25, glass);
+        drawOutline(centre, 25, 1, edge);
+    }
 
     int count = (int)menu.buttons.size();
     for (int i = 0; i < count; i++) {

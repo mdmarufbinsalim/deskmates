@@ -1,4 +1,5 @@
 include(FetchContent)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)  # raylib 5.5 asks for less than CMake 4 accepts
 set(RAYLIB_URL https://github.com/raysan5/raylib)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")

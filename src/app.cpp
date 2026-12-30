@@ -4,15 +4,16 @@
 #include "graphics/canvas.h"
 #include "menu/menu.h"
 #include "platform/platform.h"
+#include "platform/process.h"
 #include "raylib.h"
 #include "raymath.h"
+#include "update/updater.h"
 
 #include <vector>
 
 const int WINDOW_SIZE = 440;
 const Vector2 WINDOW_CENTRE = {WINDOW_SIZE / 2.0f, WINDOW_SIZE / 2.0f};
 const int CLICK_RADIUS = 60;
-const float DOUBLE_CLICK_TIME = 0.4f;
 
 struct App {
     std::vector<CharacterModel> models;  // same order as CHARACTERS
@@ -20,8 +21,9 @@ struct App {
     Buddy buddy;
     Menu menu;
     RenderTexture2D buddyCanvas, menuCanvas;
-    double lastClick;
+    Updater updater;
     bool running;
+    bool restart;  // into the new version, after quitting
 };
 
 static bool openWindow() {
@@ -42,7 +44,7 @@ static App loadApp(int character) {
     app.menu = loadMenu(app.models);
     app.character = character;
     app.buddy = createBuddy(CHARACTERS[character]);
-    app.lastClick = -1;
+    app.updater = startUpdater();
     app.running = true;
     return app;
 }
@@ -73,6 +75,7 @@ static void applyChoice(App &app, const MenuChoice &choice) {
         case MenuChoice::None:
         case MenuChoice::Close: break;
         case MenuChoice::Quit: app.running = false; break;
+        case MenuChoice::Update: downloadUpdate(app.updater); break;
         case MenuChoice::Perform: startAction(app.buddy, choice.action); break;
         case MenuChoice::Switch:
             app.character = choice.character;
@@ -82,26 +85,29 @@ static void applyChoice(App &app, const MenuChoice &choice) {
     }
 }
 
-// One click makes the buddy hop, two open the menu.
-static void clickBuddy(App &app) {
-    if (GetTime() - app.lastClick < DOUBLE_CLICK_TIME) {
-        openMenu(app.menu, app.character);
-        app.buddy.holdSpot = menuSpot(app.buddy.position);
-        app.lastClick = -1;
+static void toggleMenu(App &app) {
+    if (app.menu.open) {
+        app.menu.open = false;
         return;
     }
-    if (app.buddy.action != Action::Hop) startAction(app.buddy, Action::Hop);
-    app.lastClick = GetTime();
+    openMenu(app.menu, app.character);
+    app.buddy.holdSpot = menuSpot(app.buddy.position);
 }
 
 static void update(App &app, float dt) {
-    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) app.running = false;
+    if (app.updater->state == UpdateState::Ready && installUpdate(*app.updater)) {
+        app.restart = true;
+        app.running = false;
+    }
+    app.menu.updateLabel = updateLabel(*app.updater);
 
     bool clicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     bool menuWasOpen = app.menu.open;
     Vector2 mouse = Vector2Subtract(GetMousePosition(), WINDOW_CENTRE);
     applyChoice(app, updateMenu(app.menu, mouse, IsCursorOnScreen(), clicked, dt));
-    if (clicked && !menuWasOpen) clickBuddy(app);
+    if (clicked && !menuWasOpen && app.buddy.action != Action::Hop)
+        startAction(app.buddy, Action::Hop);
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) toggleMenu(app);
 
     app.buddy.held = app.menu.open;
     updateBuddy(app.buddy, dt);
@@ -158,5 +164,9 @@ int runApp(int character) {
     }
     unloadApp(app);
     CloseWindow();
+    if (app.restart) {
+        switchToProgram(app.updater->program, CHARACTERS[app.character].name);
+        return 1;
+    }
     return 0;
 }
