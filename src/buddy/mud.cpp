@@ -16,7 +16,7 @@ static float randomBetween(float low, float high) {
 Mud loadMud() {
     VoxelPart part;
     part.box(0, 0, 0, 1, 1, 1, {120, 78, 48, 255});
-    return {loadVoxelMaterial(), part.build(), {}, 0};
+    return {loadVoxelMaterial(), part.build().upload(), {}, 0};
 }
 
 void unloadMud(Mud &mud) {

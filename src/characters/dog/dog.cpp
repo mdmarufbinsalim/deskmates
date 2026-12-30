@@ -1,6 +1,15 @@
 #include "characters/character.h"
 
-Character fluffyDog();
+Character goldenRetriever();
+Character germanShepherd();
+Character doberman();
+Character husky();
+Character samoyed();
 Character pixelDog();
 
-CharacterType dog() { return {"Dog", {fluffyDog(), pixelDog()}}; }
+CharacterType dog() {
+    return {"Dog",
+            {Action::Walk, Action::Walk, Action::Run, Action::Run, Action::Idle, Action::Sit,
+             Action::Dig, Action::Dig, Action::ChaseTail, Action::ChaseTail, Action::Sleep},
+            {goldenRetriever(), germanShepherd(), doberman(), husky(), samoyed(), pixelDog()}};
+}

@@ -14,7 +14,10 @@ const std::vector<CharacterType> TYPES = {fox(), cat(), dog(), girl()};
 static std::vector<Character> allVariants() {
     std::vector<Character> all;
     for (const CharacterType &type : TYPES)
-        all.insert(all.end(), type.variants.begin(), type.variants.end());
+        for (Character variant : type.variants) {
+            variant.habits = type.habits;
+            all.push_back(variant);
+        }
     return all;
 }
 

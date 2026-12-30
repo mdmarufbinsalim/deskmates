@@ -4,6 +4,13 @@
 
 #include <initializer_list>
 
+CharacterModel loadCharacter(CharacterShape shape) {
+    bool smooth = shape.surface == Surface::Smooth;
+    return {shape.rig, smooth ? loadSmoothMaterial() : loadVoxelMaterial(), shape.body.upload(),
+            shape.head.upload(), shape.headEyesClosed.upload(), shape.tail.upload(),
+            shape.frontLimb.upload(), shape.backLimb.upload()};
+}
+
 void unloadCharacter(CharacterModel &model) {
     for (Mesh mesh : {model.body, model.head, model.headEyesClosed, model.tail,
                       model.frontLimb, model.backLimb})

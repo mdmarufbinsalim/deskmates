@@ -26,6 +26,9 @@ app.
 - Each type of character has a folder in `src/characters` with one file per variant.
   `<type>/<type>.cpp` lists the variants, `roster.cpp` the types. Never change
   the `id` of a released character: installed copies have it saved.
+- All variants of a type have the same actions, listed once in `<type>/<type>.cpp`.
+- Models are built on a background thread (`characters/library.cpp`), so code that
+  makes a `CharacterShape` must not call OpenGL or use shared state.
 - Rows in the table in `src/animation/action.cpp` follow the order of the
   `Action` enum.
 - `assets/icons.ttf` holds only the Lucide icons in use. A new icon has to be

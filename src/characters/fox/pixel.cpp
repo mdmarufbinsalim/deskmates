@@ -4,7 +4,7 @@
 const Color FUR = {240, 125, 45, 255};
 const Color CREAM = {255, 240, 220, 255};
 
-static Mesh buildHead(bool eyesClosed) {
+static MeshData buildHead(bool eyesClosed) {
     VoxelPart part;
     part.box(-4, 0, 0, 8, 6, 6, FUR);
     part.box(-4, 0, 3, 8, 2, 3, CREAM);
@@ -16,7 +16,7 @@ static Mesh buildHead(bool eyesClosed) {
     return part.build();
 }
 
-static CharacterModel loadModel() {
+static CharacterShape buildShape() {
     VoxelPart body, tail, leg;
 
     body.box(-3, 0, -5, 6, 5, 10, FUR);
@@ -31,12 +31,10 @@ static CharacterModel loadModel() {
     leg.box(-1, -4, -1, 2, 5, 2, FUR);
     leg.box(-1, -4, -1, 2, 2, 2, DARK);
 
-    return {QUADRUPED_RIG, loadVoxelMaterial(), body.build(), buildHead(false), buildHead(true),
+    return {QUADRUPED_RIG, Surface::Voxels, body.build(), buildHead(false), buildHead(true),
             tail.build(), leg.build(), leg.build()};
 }
 
 Character pixelFox() {
-    return {"pixel-fox", "Rusty", "Pixel fox", {255, 138, 61, 255}, loadModel, animateQuadruped, 130, 340, {0.5f, 6.0f, 0.45f},
-            {Action::Walk, Action::Walk, Action::Run, Action::Run, Action::Idle, Action::Sit,
-             Action::Pounce, Action::Pounce, Action::Sleep}};
+    return {"pixel-fox", "Rusty", "Pixel fox", {255, 138, 61, 255}, buildShape, animateQuadruped, 130, 340, {0.5f, 6.0f, 0.45f}};
 }

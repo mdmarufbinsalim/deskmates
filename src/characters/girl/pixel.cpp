@@ -25,7 +25,7 @@ static void addPleats(VoxelPart &part, int half, int y, int height, int halfDept
             part.box(x, y, z, 1, height, 1, (x + z) % 2 ? SKIRT : SKIRT_SHADE);
 }
 
-static Mesh buildBody() {
+static MeshData buildBody() {
     VoxelPart part;
     addPleats(part, 6, -2, 2, 4);
     addPleats(part, 5, 0, 2, 3);
@@ -37,7 +37,7 @@ static Mesh buildBody() {
     return part.build();
 }
 
-static Mesh buildHead(bool eyesClosed) {
+static MeshData buildHead(bool eyesClosed) {
     const Color LASH = {105, 55, 50, 255};
     VoxelPart part;
     part.box(-4, 0, -4, 8, 8, 8, SKIN);
@@ -80,14 +80,14 @@ static Mesh buildHead(bool eyesClosed) {
     return part.build();
 }
 
-static Mesh buildLongHair() {
+static MeshData buildLongHair() {
     VoxelPart part;
     addStripedHair(part, -5, -9, -1, 10, 10, 2);
     addStripedHair(part, -4, -11, -1, 8, 2, 2);
     return part.build();
 }
 
-static Mesh buildArm() {
+static MeshData buildArm() {
     VoxelPart part;
     part.box(-1, -5, -1, 3, 6, 3, CLOTH);
     part.box(-1, -6, -1, 3, 1, 3, TRIM);
@@ -95,7 +95,7 @@ static Mesh buildArm() {
     return part.build();
 }
 
-static Mesh buildLeg() {
+static MeshData buildLeg() {
     VoxelPart part;
     part.box(-2, -3, -2, 4, 4, 4, SKIN);
     part.box(-2, -8, -2, 4, 5, 4, CLOTH);
@@ -106,13 +106,11 @@ static Mesh buildLeg() {
     return part.build();
 }
 
-static CharacterModel loadModel() {
-    return {RIG, loadVoxelMaterial(), buildBody(), buildHead(false), buildHead(true),
+static CharacterShape buildShape() {
+    return {RIG, Surface::Voxels, buildBody(), buildHead(false), buildHead(true),
             buildLongHair(), buildArm(), buildLeg()};
 }
 
 Character pixelGirl() {
-    return {"girl", "Sakura", "Girl", {255, 111, 158, 255}, loadModel, animateBiped, 90, 230, {0, 0, 0},
-            {Action::Walk, Action::Walk, Action::Run, Action::Idle, Action::Sit, Action::Wave,
-             Action::Wave, Action::Dance, Action::Dance, Action::Twirl, Action::Sleep}};
+    return {"girl", "Sakura", "Girl", {255, 111, 158, 255}, buildShape, animateBiped, 90, 230, {0, 0, 0}};
 }

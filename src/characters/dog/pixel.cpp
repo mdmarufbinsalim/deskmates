@@ -6,7 +6,7 @@ const Color LIGHT = {250, 215, 150, 255};
 const Color EAR = {200, 135, 60, 255};
 const Color COLLAR = {215, 50, 55, 255};
 
-static Mesh buildHead(bool eyesClosed) {
+static MeshData buildHead(bool eyesClosed) {
     VoxelPart part;
     part.box(-4, 0, 0, 8, 6, 6, FUR);
     part.box(-3, 6, 1, 6, 1, 4, FUR);
@@ -21,7 +21,7 @@ static Mesh buildHead(bool eyesClosed) {
     return part.build();
 }
 
-static CharacterModel loadModel() {
+static CharacterShape buildShape() {
     VoxelPart body, tail, leg;
 
     body.box(-3, 0, -5, 6, 5, 10, FUR);
@@ -39,12 +39,10 @@ static CharacterModel loadModel() {
     leg.box(-1, -4, -1, 2, 5, 2, FUR);
     leg.box(-1, -4, -1, 2, 1, 2, LIGHT);
 
-    return {QUADRUPED_RIG, loadVoxelMaterial(), body.build(), buildHead(false), buildHead(true),
+    return {QUADRUPED_RIG, Surface::Voxels, body.build(), buildHead(false), buildHead(true),
             tail.build(), leg.build(), leg.build()};
 }
 
 Character pixelDog() {
-    return {"pixel-dog", "Toffee", "Pixel dog", {245, 180, 60, 255}, loadModel, animateQuadruped, 140, 360, {0.8f, 13.0f, 0.6f},
-            {Action::Walk, Action::Walk, Action::Run, Action::Run, Action::Idle, Action::Sit,
-             Action::Dig, Action::Dig, Action::ChaseTail, Action::ChaseTail, Action::Sleep}};
+    return {"pixel-dog", "Toffee", "Pixel dog", {245, 180, 60, 255}, buildShape, animateQuadruped, 140, 360, {0.8f, 13.0f, 0.6f}};
 }

@@ -15,7 +15,7 @@ static Color vary(Color color, const std::array<int, 3> &cell) {
     return ColorBrightness(color, ((hash >> 16) % 5) * -0.02f);
 }
 
-Mesh VoxelPart::build() const {
+MeshData VoxelPart::build() const {
     MeshData mesh;
     for (const auto &[cell, color] : voxels) {
         Color shade = vary(color, cell);
@@ -39,5 +39,5 @@ Mesh VoxelPart::build() const {
             }
         }
     }
-    return mesh.upload();
+    return mesh;
 }

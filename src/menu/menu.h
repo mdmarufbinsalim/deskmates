@@ -1,7 +1,6 @@
 #pragma once
 
 #include "animation/action.h"
-#include "characters/model.h"
 #include "raylib.h"
 
 #include <string>
@@ -35,7 +34,7 @@ enum class MenuPage { Actions, Characters };
 
 struct Menu {
     Font text, title, icons;
-    std::vector<RenderTexture2D> portraits;
+    std::vector<RenderTexture2D> portraits;  // of each character, empty until it is made
     std::vector<MenuButton> buttons;
     MenuPage page;
     int character;
@@ -50,7 +49,7 @@ struct Menu {
     float awayTime;
 };
 
-Menu loadMenu(const std::vector<CharacterModel> &models);
+Menu loadMenu();
 void unloadMenu(Menu &menu);
 void openMenu(Menu &menu, int character);
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "animation/pose.h"
+#include "graphics/mesh.h"
 #include "raylib.h"
 
 // Where each part attaches to the body.
@@ -12,12 +13,22 @@ struct Rig {
     float headSize = 6;  // frames the portrait
 };
 
+enum class Surface { Voxels, Smooth };
+
+// Made without the graphics card, so that any thread can do it.
+struct CharacterShape {
+    Rig rig;
+    Surface surface;
+    MeshData body, head, headEyesClosed, tail, frontLimb, backLimb;
+};
+
 struct CharacterModel {
     Rig rig;
     Material material;
     Mesh body, head, headEyesClosed, tail, frontLimb, backLimb;
 };
 
+CharacterModel loadCharacter(CharacterShape shape);
 void unloadCharacter(CharacterModel &model);
 void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, bool eyesClosed);
 

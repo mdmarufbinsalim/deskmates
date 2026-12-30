@@ -52,6 +52,7 @@ static void drawPortrait(const Menu &menu, int character, Vector2 centre, float 
     drawDisc(centre, radius, Fade(accent, Lerp(0.16f, 0.45f, hover) * opacity));
     if (marked) drawOutline(centre, radius, 2, Fade(accent, opacity));
     Texture2D portrait = menu.portraits[character].texture;
+    if (!portrait.id) return;
     float size = radius * 1.5f;
     DrawTexturePro(portrait, {0, 0, (float)portrait.width, -(float)portrait.height},
                    {centre.x, centre.y, size, size}, {size / 2, size / 2}, 0, Fade(WHITE, opacity));

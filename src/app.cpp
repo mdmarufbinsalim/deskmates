@@ -1,8 +1,10 @@
 #include "app.h"
 #include "buddy/buddy.h"
+#include "characters/library.h"
 #include "characters/roster.h"
 #include "graphics/canvas.h"
 #include "menu/menu.h"
+#include "menu/portrait.h"
 #include "menu/preview.h"
 #include "platform/desktop.h"
 #include "platform/platform.h"
@@ -29,7 +31,9 @@ struct Drag {
 };
 
 struct App {
-    std::vector<CharacterModel> models;  // same order as CHARACTERS
+    Library library;
+    const CharacterModel *model;  // of the current character
+    const CharacterModel *preview;  // on the character page, null while it is made
     int character;
     Buddy buddy;
     Menu menu;
@@ -55,6 +59,7 @@ static bool openWindow() {
 
 static void useCharacter(App &app, int character) {
     app.character = character;
+    app.model = needModel(app.library, character);
     app.menu.chosen[typeOf(character)] = character;
     std::vector<std::string> chosen;
     for (int each : app.menu.chosen) chosen.push_back(CHARACTERS[each].id);
@@ -65,8 +70,8 @@ static App loadApp(int character, const Setup &setup) {
     App app = {};
     app.buddyCanvas = loadCanvas(VIEW_SIZE);
     app.menuCanvas = loadCanvas(WINDOW_SIZE);
-    for (const Character &entry : CHARACTERS) app.models.push_back(entry.load());
-    app.menu = loadMenu(app.models);
+    app.library = openLibrary();
+    app.menu = loadMenu();
     app.buddy = createBuddy(CHARACTERS[character]);
     app.updater = startUpdater();
     app.setup = setup;
@@ -86,7 +91,7 @@ static void unloadApp(App &app) {
     unloadMud(app.buddy.mud);
     unloadScratchPost(app.buddy.scratchPost);
     unloadMenu(app.menu);
-    for (CharacterModel &model : app.models) unloadCharacter(model);
+    closeLibrary(app.library);
     UnloadRenderTexture(app.menuCanvas);
     UnloadRenderTexture(app.buddyCanvas);
 }
@@ -151,7 +156,7 @@ static void updateDrag(App &app, bool pressed, float dt) {
     int x, y;
     platformCursor(x, y);
     Vector2 cursor = {(float)x, (float)y};
-    Vector2 grip = gripOffset(buddy, app.models[app.character]);
+    Vector2 grip = gripOffset(buddy, *app.model);
 
     if (pressed) drag = {Drag::Pressed, cursor, {}};
     if (drag.state == Drag::Pressed && Vector2Distance(cursor, drag.start) > DRAG_DISTANCE) {
@@ -172,6 +177,23 @@ static void updateDrag(App &app, bool pressed, float dt) {
     drag.state = Drag::None;
 }
 
+static bool isChoosing(const Menu &menu) {
+    return menu.open && menu.page == MenuPage::Characters;
+}
+
+static void updateModels(App &app) {
+    int arrived = receiveModel(app.library);
+    app.model = needModel(app.library, app.character);
+    app.preview = isChoosing(app.menu) ? findModel(app.library, app.menu.browsed) : nullptr;
+    // Comes up once it can be seen.
+    if (!app.preview) app.menu.browseTime = 0;
+
+    if (arrived < 0) return;
+    RenderTexture2D &portrait = app.menu.portraits[arrived];
+    if (!portrait.id)
+        portrait = renderPortrait(CHARACTERS[arrived], app.library.entries[arrived].model);
+}
+
 static void update(App &app, float dt) {
     if (app.updater->state == UpdateState::Ready && installUpdate(*app.updater)) {
         app.restart = true;
@@ -188,6 +210,7 @@ static void update(App &app, float dt) {
 
     app.buddy.held = app.menu.open;
     updateBuddy(app.buddy, dt);
+    updateModels(app);
 }
 
 static void placeWindow(const App &app) {
@@ -202,19 +225,18 @@ static void placeWindow(const App &app) {
         platformSetClickArea(WINDOW_SIZE / 2, WINDOW_SIZE / 2, WINDOW_SIZE);
         return;
     }
-    Vector3 middle = {0, 8 + buddy.pose.height * app.models[app.character].rig.scale, 0};
+    Vector3 middle = {0, 8 + buddy.pose.height * app.model->rig.scale, 0};
     Vector2 centre = Vector2Add(WINDOW_CENTRE, screenOffset(middle));
     platformSetClickArea((int)centre.x, (int)centre.y, CLICK_RADIUS);
 }
 
 static void draw(const App &app) {
-    bool menuVisible = app.menu.progress > 0;
     const Menu &menu = app.menu;
-    bool choosing = menu.open && menu.page == MenuPage::Characters;
-    if (choosing)
-        drawPreview(CHARACTERS[menu.browsed], app.models[menu.browsed], menu.browseTime, app.buddyCanvas);
-    else
-        drawBuddy(app.buddy, app.models[app.character], app.buddyCanvas);
+    bool menuVisible = menu.progress > 0, choosing = isChoosing(menu);
+    if (app.preview)
+        drawPreview(CHARACTERS[menu.browsed], *app.preview, menu.browseTime, app.buddyCanvas);
+    else if (!choosing)
+        drawBuddy(app.buddy, *app.model, app.buddyCanvas);
     if (menuVisible) {
         BeginTextureMode(app.menuCanvas);
         ClearBackground(BLANK);
@@ -229,10 +251,10 @@ static void draw(const App &app) {
     BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
     if (menuVisible) drawCanvas(app.menuCanvas, WINDOW_CENTRE);
     Vector2 centre = {WINDOW_CENTRE.x, WINDOW_CENTRE.y - MENU_LIFT * app.menu.progress};
-    if (choosing)
+    if (app.preview)
         showPreview(app.buddyCanvas, menu.browseTime, WINDOW_CENTRE);
-    else
-        showBuddy(app.buddy, app.models[app.character], app.buddyCanvas, centre);
+    else if (!choosing)
+        showBuddy(app.buddy, *app.model, app.buddyCanvas, centre);
     EndBlendMode();
     EndDrawing();
 }

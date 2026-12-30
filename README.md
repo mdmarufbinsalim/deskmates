@@ -6,12 +6,15 @@ drop it where you like, and it sleeps there until you wake it.
 
 There are four types to choose from, some of them in more than one variant:
 
-| Type | Variants |
-|---|---|
-| Fox | Maple, a fluffy kit, and Rusty, a pixel fox |
-| Cat | Yuki, a fluffy white cat, and Smokey, a pixel tabby. Both have a scratching post |
-| Dog | Biscuit, a golden retriever, and Toffee, a pixel dog |
-| Girl | Sakura |
+| Type | Furry | Pixel |
+|---|---|---|
+| Fox | Maple the red fox, Frost the Arctic fox | Rusty |
+| Cat | Yuki the white cat, Pamuk, Duman and Tarcin the Turkish Angoras, Anya the Russian Blue | Smokey the tabby |
+| Dog | Biscuit the golden retriever, Rex the German Shepherd, Duke the Doberman, Storm the husky, Misha the Samoyed | Toffee |
+| Girl | | Sakura |
+
+All variants of a type can do the same things. The cats have a scratching post, and
+the dogs dig and chase their tails.
 
 ## Install
 
@@ -103,8 +106,8 @@ Quit. It downloads the new version, then restarts. On Linux this needs `curl`.
 
 deskmates starts with the character you used last. Only one runs at a time, so
 opening it again does nothing. When it isn't running, you can also start a certain
-character from a terminal, such as `~/.local/bin/deskmates cat`. The others are
-`tabby`, `fox`, `pixel-fox`, `dog`, `pixel-dog` and `girl`, and their names work too.
+character from a terminal, such as `~/.local/bin/deskmates cat`. You can
+use any name from the table at the top, such as `yuki`.
 
 Clicks that miss the character go through to the window underneath. This works
 on Linux and Windows only.
@@ -119,7 +122,7 @@ On Debian or Ubuntu:
 ```sh
 sudo apt install build-essential cmake libgl-dev libx11-dev libxext-dev
 make run                  # the fox
-make run CHARACTER=cat    # or any other id, such as pixel-fox
+make run CHARACTER=cat    # or any other id or name, such as husky
 ```
 
 On Windows, with Visual Studio's C++ tools:
@@ -145,11 +148,14 @@ Each type of character has a folder in `src/characters`, with one file for each
 variant and one, named after the type, that lists them.
 
 1. Create `src/characters/<type>/<variant>.cpp`.
-   [`cat/tabby.cpp`](src/characters/cat/tabby.cpp) is a good one to copy. It holds
-   the id, name, model, colours, speeds and habits.
+   It holds the id, name, model, colours and speeds. For a furry fox, cat or dog,
+   copy one that uses the `breed.h` in its folder, such as
+   [`dog/husky.cpp`](src/characters/dog/husky.cpp): the body is shared, so a breed
+   only sets its build and its coat. For a pixel one, copy
+   [`cat/tabby.cpp`](src/characters/cat/tabby.cpp).
 2. Declare it and add it to the list in `src/characters/<type>/<type>.cpp`, such as
    [`cat/cat.cpp`](src/characters/cat/cat.cpp). The first one is shown until the
-   user selects another.
+   user selects another. This file also holds the habits, which all variants share.
 
 It then shows up on the character screen and works with `make run CHARACTER=<id>`.
 
@@ -169,7 +175,7 @@ It then shows up on the character screen and works with `make run CHARACTER=<id>
    [`biped.cpp`](src/animation/biped.cpp). The furry
    characters have their own version of some actions in
    [`feline.cpp`](src/animation/feline.cpp).
-4. Add it to the habits of the characters that should do it.
+4. Add it to the habits of the types that should do it.
 
 ## Code layout
 

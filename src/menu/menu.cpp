@@ -3,7 +3,6 @@
 #include "fonts.h"
 #include "graphics/canvas.h"
 #include "menu/layout.h"
-#include "menu/portrait.h"
 #include "menu/preview.h"
 
 #include <algorithm>
@@ -25,7 +24,7 @@ static Font loadFont(const unsigned char *data, int size, int pixels, int *codep
     return font;
 }
 
-Menu loadMenu(const std::vector<CharacterModel> &models) {
+Menu loadMenu() {
     Menu menu = {};
     menu.text = loadFont(INTER_TTF, sizeof(INTER_TTF), TEXT_SIZE, nullptr, 0);
     menu.title = loadFont(INTER_TTF, sizeof(INTER_TTF), TITLE_SIZE, nullptr, 0);
@@ -39,8 +38,7 @@ Menu loadMenu(const std::vector<CharacterModel> &models) {
     menu.icons = loadFont(ICONS_TTF, sizeof(ICONS_TTF), ICON_SIZE, icons.data(), (int)icons.size());
 
     for (int type = 0; type < (int)TYPES.size(); type++) menu.chosen.push_back(firstOfType(type));
-    for (size_t i = 0; i < models.size(); i++)
-        menu.portraits.push_back(renderPortrait(CHARACTERS[i], models[i]));
+    menu.portraits.resize(CHARACTERS.size());
     return menu;
 }
 

@@ -5,7 +5,7 @@ const Color FUR = {150, 155, 170, 255};
 const Color STRIPE = {95, 98, 115, 255};
 const Color EYE = {120, 220, 110, 255};
 
-static Mesh buildHead(bool eyesClosed) {
+static MeshData buildHead(bool eyesClosed) {
     VoxelPart part;
     part.box(-4, 0, 0, 8, 6, 6, FUR);
     for (int x : {-3, -1, 0, 2}) part.box(x, 5, 1, 1, 1, 5, STRIPE);
@@ -22,7 +22,7 @@ static Mesh buildHead(bool eyesClosed) {
     return part.build();
 }
 
-static CharacterModel loadModel() {
+static CharacterShape buildShape() {
     VoxelPart body, tail, leg;
 
     body.box(-3, 0, -5, 6, 5, 10, FUR);
@@ -37,13 +37,10 @@ static CharacterModel loadModel() {
     leg.box(-1, -4, -1, 2, 5, 2, FUR);
     leg.box(-1, -4, -1, 2, 1, 2, WHITE);
 
-    return {QUADRUPED_RIG, loadVoxelMaterial(), body.build(), buildHead(false), buildHead(true),
+    return {QUADRUPED_RIG, Surface::Voxels, body.build(), buildHead(false), buildHead(true),
             tail.build(), leg.build(), leg.build()};
 }
 
 Character tabbyCat() {
-    return {"tabby", "Smokey", "Tabby cat", {129, 150, 255, 255}, loadModel, animateQuadruped, 100, 300, {1.1f, 2.0f, 0.3f},
-            {Action::Walk, Action::Walk, Action::Run, Action::Idle, Action::Sit, Action::Groom,
-             Action::Groom, Action::Scratch, Action::Scratch, Action::Stretch, Action::Sleep, Action::Sleep},
-            11.6f};
+    return {"tabby", "Smokey", "Tabby cat", {129, 150, 255, 255}, buildShape, animateQuadruped, 100, 300, {1.1f, 2.0f, 0.3f}, 11.6f};
 }
