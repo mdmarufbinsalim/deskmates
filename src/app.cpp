@@ -15,6 +15,7 @@
 const int WINDOW_SIZE = 440;
 const Vector2 WINDOW_CENTRE = {WINDOW_SIZE / 2.0f, WINDOW_SIZE / 2.0f};
 const int CLICK_RADIUS = 60;
+const float MENU_LIFT = 24;  // raises the character above its name in the menu
 const float DRAG_DISTANCE = 6;  // less than this is a click
 const float GRIP_SPEED = 14;
 const float DROP_MARGIN = VIEW_SIZE / 4.0f;  // keeps it within reach
@@ -209,7 +210,8 @@ static void draw(const App &app) {
     ClearBackground(BLANK);
     BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
     if (menuVisible) drawCanvas(app.menuCanvas, WINDOW_CENTRE);
-    showBuddy(app.buddy, app.models[app.character], app.buddyCanvas, WINDOW_CENTRE);
+    Vector2 centre = {WINDOW_CENTRE.x, WINDOW_CENTRE.y - MENU_LIFT * app.menu.progress};
+    showBuddy(app.buddy, app.models[app.character], app.buddyCanvas, centre);
     EndBlendMode();
     EndDrawing();
 }
