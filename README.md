@@ -92,7 +92,7 @@ Quit. It downloads the new version, then restarts. On Linux this needs `curl`.
 | Click | The character hops, or wakes up |
 | Drag | Picks the character up. Where you drop it, it sleeps until you click it |
 | Right-click | Opens the menu: pick an action, change character, start at login, update, uninstall or quit |
-| Click the portrait at the top of the menu | Opens the character screen: browse with the arrows or the small portraits, then click **Select** |
+| Click **Characters** at the top of the menu | Opens the character screen: browse with the arrows or the small portraits, then click **Select** |
 | Right-click again, or click outside the buttons | Closes the menu |
 
 deskmates starts with the character you used last. Only one runs at a time, so

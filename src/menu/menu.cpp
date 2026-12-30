@@ -84,8 +84,10 @@ static std::vector<MenuButton> createActionPage(const Menu &menu) {
         buttons.push_back(roundButton({MenuChoice::Perform, actions[i], 0}, info.label, info.icon,
                                       onCircle(-90 + 360.0f * i / actions.size(), ACTION_DISTANCE), 21));
     }
-    buttons.push_back(roundButton({MenuChoice::OpenCharacters, Action::Idle, menu.character},
-                                  "Change character", 0, onCircle(-90, DOCK_DISTANCE), 22));
+    MenuButton characters = roundButton({MenuChoice::OpenCharacters, Action::Idle, menu.character},
+                                        "Characters", 0, onCircle(-90, DOCK_DISTANCE), 19);
+    characters.stretch = 44;
+    buttons.push_back(characters);
     buttons.push_back(dockButton(MenuChoice::Quit, "Quit", ICON_POWER, 0));
     if (!menu.updateLabel.empty()) buttons.push_back(updateButton(menu.updateLabel));
     if (menu.canSetUp) {

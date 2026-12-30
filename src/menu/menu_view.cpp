@@ -57,11 +57,28 @@ static void drawPortrait(const Menu &menu, int character, Vector2 centre, float 
                    {centre.x, centre.y, size, size}, {size / 2, size / 2}, 0, Fade(WHITE, opacity));
 }
 
-static void drawPill(const Menu &menu, const MenuButton &button, float scale, Color accent,
-                     float opacity) {
-    float radius = button.radius * scale, half = button.stretch * scale + radius;
-    Rectangle area = {button.centre.x - half, button.centre.y - radius, half * 2, radius * 2};
-    DrawRectangleRounded(area, 1, 24, Fade(accent, Lerp(0.85f, 1, button.hover) * opacity));
+static void drawPill(Vector2 centre, float stretch, float radius, Color color) {
+    float half = stretch + radius;
+    DrawRectangleRounded({centre.x - half, centre.y - radius, half * 2, radius * 2}, 1, 24, color);
+}
+
+// The current character next to the label, so that it reads as a button.
+static void drawCharactersButton(const Menu &menu, const MenuButton &button, Vector2 centre,
+                                 float scale, Color accent, float opacity) {
+    float radius = button.radius * scale, stretch = button.stretch * scale;
+    drawPill(centre, stretch, radius + 1.5f, Fade(accent, Lerp(0.7f, 1, button.hover) * opacity));
+    drawPill(centre, stretch, radius, Fade(mix({GLASS.r, GLASS.g, GLASS.b, 255}, accent, button.hover * 0.45f), opacity));
+    drawPortrait(menu, button.choice.character, {centre.x - stretch, centre.y}, radius - 2,
+                 button.hover, false, opacity);
+    float left = centre.x - stretch + radius + 4;
+    DrawTextEx(menu.text, button.label.c_str(), {left, centre.y - TEXT_SIZE / 2.0f}, TEXT_SIZE, 0,
+               Fade(WHITE, opacity));
+}
+
+static void drawSelectButton(const Menu &menu, const MenuButton &button, float scale, Color accent,
+                             float opacity) {
+    drawPill(button.centre, button.stretch * scale, button.radius * scale,
+             Fade(accent, Lerp(0.85f, 1, button.hover) * opacity));
     drawText(menu.text, TEXT_SIZE, button.label.c_str(), button.centre.y - TEXT_SIZE / 2.0f,
              Fade({20, 20, 28, 255}, opacity));
 }
@@ -75,12 +92,16 @@ static void drawButton(const Menu &menu, const MenuButton &button, float appear)
     if (type == MenuChoice::Quit || type == MenuChoice::Uninstall) accent = DANGER;
 
     if (type == MenuChoice::Switch) {
-        drawPill(menu, button, scale, accent, appear);
+        drawSelectButton(menu, button, scale, accent, appear);
+        return;
+    }
+    if (type == MenuChoice::OpenCharacters) {
+        drawCharactersButton(menu, button, centre, easeOutBack(appear), accent, appear);
         return;
     }
     drawDisc(centre, radius + 5 * button.hover, Fade(accent, 0.22f * button.hover * appear));
     if (!button.icon) {
-        bool marked = type == MenuChoice::OpenCharacters || button.choice.character == menu.browsed;
+        bool marked = button.choice.character == menu.browsed;
         drawPortrait(menu, button.choice.character, centre, radius, button.hover, marked, appear);
         return;
     }
@@ -110,7 +131,7 @@ static void drawActionPage(const Menu &menu, float fade, float grow) {
     drawOutline({0, 0}, RING_INNER * grow + 1, 1, edge);
 
     for (const MenuButton &button : menu.buttons) {
-        if (button.choice.type == MenuChoice::Perform) continue;
+        if (button.choice.type == MenuChoice::Perform || button.stretch > 0) continue;
         Vector2 centre = Vector2Scale(button.centre, grow);
         drawDisc(centre, 25 * button.shown, glass);
         drawOutline(centre, 25 * button.shown, 1, edge);
