@@ -1,17 +1,12 @@
-run fox:
-	cmake -B build
+CHARACTER ?= fox
+SHORTCUTS := fox cat dog girl
+
+run:
+	cmake -B build -DCHARACTER=$(CHARACTER)
 	cmake --build build --target run
 
-cat:
-	cmake -B build
-	cmake --build build --target run-cat
+# `make cat` is short for `make run CHARACTER=cat`.
+$(SHORTCUTS):
+	$(MAKE) run CHARACTER=$@
 
-dog:
-	cmake -B build
-	cmake --build build --target run-dog
-
-girl:
-	cmake -B build
-	cmake --build build --target run-girl
-
-.PHONY: run fox cat dog girl
+.PHONY: run $(SHORTCUTS)

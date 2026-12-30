@@ -1,0 +1,27 @@
+#include "animation/action.h"
+
+const float TRAVEL_LIMIT = 60;  // travelling normally ends on arrival
+const float POUNCE_TIME = POUNCE_CROUCH_TIME + POUNCE_LEAP_TIME;
+
+// In the order of the Action enum.
+static const ActionInfo ACTIONS[] = {
+    {"Look around", 0xe0ba, 3, 6, 0},
+    {"Walk", 0xe3b9, TRAVEL_LIMIT, TRAVEL_LIMIT, MOVES_TO_TARGET | ENDS_ON_ARRIVAL},
+    {"Run", 0xe1b4, TRAVEL_LIMIT, TRAVEL_LIMIT, MOVES_TO_TARGET | ENDS_ON_ARRIVAL},
+    {"Sit", 0xe2c0, 3, 6, 0},
+    {"Sleep", 0xe11e, 10, 20, EYES_CLOSED},
+    {"Jump", 0xe04a, HOP_TIME, HOP_TIME, 0},
+    {"Pounce", 0xe0ac, POUNCE_TIME, POUNCE_TIME, MOVES_TO_TARGET},
+    {"Stretch", 0xe1c6, 2.5f, 2.5f, EYES_CLOSED},
+    {"Groom", 0xe412, 3, 6, 0},
+    {"Dig", 0xe15d, 3, 6, 0},
+    {"Chase tail", 0xe145, 3, 6, SPINS},
+    {"Wave", 0xe1d7, 3, 6, 0},
+    {"Dance", 0xe122, 3, 6, 0},
+    {"Twirl", 0xe1b0, 3, 6, SPINS},
+};
+static_assert(sizeof(ACTIONS) / sizeof(ACTIONS[0]) == ACTION_COUNT, "every action needs a row");
+
+const ActionInfo &actionInfo(Action action) {
+    return ACTIONS[(int)action];
+}

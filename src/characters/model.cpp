@@ -1,4 +1,4 @@
-#include "model.h"
+#include "characters/model.h"
 #include "raymath.h"
 
 #include <initializer_list>

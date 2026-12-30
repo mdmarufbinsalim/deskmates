@@ -1,6 +1,6 @@
-#include "mud.h"
+#include "buddy/mud.h"
 #include "raymath.h"
-#include "voxel.h"
+#include "graphics/voxel.h"
 
 #include <algorithm>
 

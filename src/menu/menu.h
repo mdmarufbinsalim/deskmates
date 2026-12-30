@@ -1,6 +1,10 @@
 #pragma once
 
-#include "buddy.h"
+#include "animation/action.h"
+#include "characters/model.h"
+#include "raylib.h"
+
+#include <vector>
 
 const float MENU_RADIUS = 212;
 

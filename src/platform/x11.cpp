@@ -1,4 +1,4 @@
-#include "platform.h"
+#include "platform/platform.h"
 
 #include <X11/Xlib.h>
 #include <X11/extensions/shape.h>

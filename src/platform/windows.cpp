@@ -1,6 +1,6 @@
 #ifdef _WIN32
 
-#include "platform.h"
+#include "platform/platform.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>

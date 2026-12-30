@@ -1,4 +1,4 @@
-#include "voxel.h"
+#include "graphics/voxel.h"
 
 #include <utility>
 #include <vector>
