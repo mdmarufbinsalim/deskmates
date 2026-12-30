@@ -15,17 +15,17 @@ on the [releases page](https://github.com/mdmarufbinsalim/deskmates/releases).
 Needs X11, or a Wayland desktop with XWayland, and a system from 2022 or newer,
 such as Ubuntu 22.04, Debian 12 or Fedora 36.
 
+Paste this into a terminal to install deskmates and start it:
+
 ```sh
-mkdir -p ~/.local/bin
-curl -fL -o ~/.local/bin/deskmates https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-linux-$(uname -m | sed s/aarch64/arm64/)
-chmod +x ~/.local/bin/deskmates
+mkdir -p ~/.local/bin && curl -fL -o ~/.local/bin/deskmates https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-linux-$(uname -m | sed s/aarch64/arm64/) && chmod +x ~/.local/bin/deskmates && ~/.local/bin/deskmates fox
 ```
 
-This picks the right version for Intel, AMD and 64-bit ARM computers. Then run:
+It picks the right version for Intel, AMD and 64-bit ARM computers. To start it
+again later:
 
 ```sh
-~/.local/bin/deskmates        # the fox
-~/.local/bin/deskmates cat    # or dog, or girl
+~/.local/bin/deskmates fox    # or cat, dog, girl
 ```
 
 If `~/.local/bin` is in your `PATH`, `deskmates` is enough.
@@ -34,18 +34,16 @@ If `~/.local/bin` is in your `PATH`, `deskmates` is enough.
 
 Needs 64-bit Windows 10 or 11.
 
-Open **PowerShell** and paste:
+Paste this into **PowerShell** to install deskmates and start it:
 
 ```powershell
-mkdir "$env:LOCALAPPDATA\deskmates" -Force
-curl.exe -fL -o "$env:LOCALAPPDATA\deskmates\deskmates.exe" https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe
+$d="$env:LOCALAPPDATA\deskmates"; mkdir $d -Force >$null; curl.exe -fLo "$d\deskmates.exe" https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe; & "$d\deskmates.exe" fox
 ```
 
-Then run:
+To start it again later:
 
 ```powershell
-& "$env:LOCALAPPDATA\deskmates\deskmates.exe"        # the fox
-& "$env:LOCALAPPDATA\deskmates\deskmates.exe" cat    # or dog, or girl
+& "$env:LOCALAPPDATA\deskmates\deskmates.exe" fox    # or cat, dog, girl
 ```
 
 You can also download
