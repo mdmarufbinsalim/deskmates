@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -30,7 +31,28 @@ static fs::path configFile(const fs::path &name) {
 
 static fs::path menuEntry() { return dataFile(fs::path("applications") / ENTRY_NAME); }
 static fs::path loginEntry() { return configFile(fs::path("autostart") / ENTRY_NAME); }
-static fs::path iconFile() { return dataFile("icons/hicolor/256x256/apps/deskmates.png"); }
+static fs::path iconFolder() { return dataFile("icons/hicolor/256x256/apps"); }
+
+// Desktops remember the picture that belongs to a file name, so every icon gets a
+// name of its own.
+static fs::path iconFile() {
+    fs::path folder = iconFolder();
+    if (folder.empty()) return folder;
+    unsigned hash = 2166136261u;
+    for (unsigned char byte : ICON_PNG) hash = (hash ^ byte) * 16777619u;
+    return folder / ("deskmates-" + std::to_string(hash) + ".png");
+}
+
+static void removeIcons(const fs::path &except) {
+    std::error_code error;
+    std::vector<fs::path> icons;
+    for (fs::directory_iterator file(iconFolder(), error), end; !error && file != end; file.increment(error)) {
+        std::string name = file->path().filename().string();
+        bool ours = name == "deskmates.png" || (name.rfind("deskmates-", 0) == 0 && file->path().extension() == ".png");
+        if (ours && file->path() != except) icons.push_back(file->path());
+    }
+    for (const fs::path &icon : icons) fs::remove(icon, error);
+}
 
 static bool writeFile(const fs::path &file, const void *data, size_t size) {
     if (file.empty()) return false;
@@ -75,14 +97,16 @@ static bool writeEntry(const fs::path &file, const fs::path &program) {
 fs::path settingsFolder() { return configFile("deskmates"); }
 
 bool addToAppMenu(const fs::path &program) {
-    return writeFile(iconFile(), ICON_PNG, sizeof(ICON_PNG)) && writeEntry(menuEntry(), program);
+    if (!writeFile(iconFile(), ICON_PNG, sizeof(ICON_PNG)) || !writeEntry(menuEntry(), program)) return false;
+    removeIcons(iconFile());
+    return true;
 }
 
 bool menuIconIsCurrent() {
-    std::ifstream stream(iconFile(), std::ios::binary);
+    std::ifstream stream(menuEntry());
     if (!stream) return true;  // removed on purpose
-    std::string icon((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
-    return icon == std::string((const char *)ICON_PNG, sizeof(ICON_PNG));
+    std::string entry((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
+    return entry.find(iconFile().filename().string()) != std::string::npos;
 }
 
 bool startsAtLogin() {
@@ -103,7 +127,8 @@ bool setStartAtLogin(const fs::path &program, bool enabled) {
 
 void removeShortcuts() {
     std::error_code ignored;
-    for (const fs::path &file : {menuEntry(), loginEntry(), iconFile()}) fs::remove(file, ignored);
+    for (const fs::path &file : {menuEntry(), loginEntry()}) fs::remove(file, ignored);
+    removeIcons({});
 }
 
 void deleteProgram(const fs::path &program, const fs::path &folder) {

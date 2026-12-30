@@ -77,7 +77,7 @@ These commands do the same if deskmates doesn't start.
 Linux:
 
 ```sh
-pkill -x deskmates; rm -rf ~/.local/bin/deskmates ~/.local/bin/deskmates.old ~/.config/deskmates ~/.config/autostart/deskmates.desktop ~/.local/share/applications/deskmates.desktop ~/.local/share/icons/hicolor/256x256/apps/deskmates.png
+pkill -x deskmates; rm -rf ~/.local/bin/deskmates ~/.local/bin/deskmates.old ~/.config/deskmates ~/.config/autostart/deskmates.desktop ~/.local/share/applications/deskmates.desktop; find ~/.local/share/icons/hicolor/256x256/apps -name 'deskmates*.png' -delete
 ```
 
 Windows, in PowerShell:
