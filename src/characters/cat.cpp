@@ -1,4 +1,5 @@
 #include "characters/character.h"
+#include "characters/furry.h"
 #include "graphics/sculpture.h"
 #include "raymath.h"
 
@@ -18,13 +19,7 @@ const float LEG_LENGTH = 4.8f;
 const float NECK = 0.9f;  // how far the head sits above the joint it turns on
 const Rig RIG = {4, 1.24f, {0, 4.4f - NECK, 4.4f}, {0, 2.7f, -4.3f},
                  {{1.3f, 0.8f, 2.7f}, {-1.3f, 0.8f, 2.7f},
-                  {1.4f, 0.8f, -2.7f}, {-1.4f, 0.8f, -2.7f}}};
-
-static bool nearLine(Vector2 point, Vector2 from, Vector2 to, float width) {
-    Vector2 line = Vector2Subtract(to, from), offset = Vector2Subtract(point, from);
-    float along = Clamp(Vector2DotProduct(offset, line) / Vector2LengthSqr(line), 0, 1);
-    return Vector2Distance(offset, Vector2Scale(line, along)) < width;
-}
+                  {1.4f, 0.8f, -2.7f}, {-1.4f, 0.8f, -2.7f}}, 4};
 
 // `x` and `y` run from -1 to 1 across the eye, with `x` growing outwards.
 static Color eyeColor(float x, float y, bool shines) {
@@ -75,14 +70,6 @@ static void addWhisker(MeshData &mesh, Vector3 from, Vector3 to) {
 }
 
 static Color plainFur(Vector3) { return FUR; }
-
-static Vector3 lean(Vector3 direction, float length) {
-    return Vector3Scale(Vector3Normalize(direction), length);
-}
-
-static float ramp(float from, float to, float value) {
-    return Clamp((value - from) / (to - from), 0, 1);
-}
 
 static Mesh buildHead(bool eyesClosed) {
     Sculpture head;

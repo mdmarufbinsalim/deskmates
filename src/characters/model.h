@@ -9,6 +9,7 @@ struct Rig {
     float scale;
     Vector3 head, tail;
     Vector3 limbs[4];  // same order as Pose::limbs
+    float headSize = 6;  // frames the portrait
 };
 
 struct CharacterModel {
