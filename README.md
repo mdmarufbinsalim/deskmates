@@ -157,7 +157,7 @@ It then shows up in the menu and works with `make run CHARACTER=<name>`.
 | `characters` | The characters and their models |
 | `buddy` | What a character does on the desktop, and how it is drawn |
 | `menu` | The circular menu |
-| `graphics` | Voxel meshes and smooth canvases |
+| `graphics` | Voxel meshes, smooth furry shapes and canvases |
 | `setup` | Settings, shortcuts and uninstalling |
 | `update` | Finding and installing new versions |
 | `platform` | Windows, shortcuts, processes and downloads for each operating system |

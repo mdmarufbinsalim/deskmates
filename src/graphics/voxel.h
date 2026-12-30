@@ -1,5 +1,6 @@
 #pragma once
 
+#include "graphics/mesh.h"
 #include "raylib.h"
 
 #include <array>
@@ -11,5 +12,3 @@ struct VoxelPart {
     void box(int x, int y, int z, int width, int height, int depth, Color color);
     Mesh build() const;
 };
-
-Material loadVoxelMaterial();

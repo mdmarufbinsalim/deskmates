@@ -126,11 +126,13 @@ static Pose chaseTail(float stride) {
     return pose;
 }
 
+const float CARRIED_HEIGHT = 2.2f;  // leaves room for the ears above
+
 // Kicks at first, then hangs loosely.
 static Pose dangle(float time) {
     float kick = sinf(time * 17) * (0.15f + 0.6f * expf(-time * 1.2f));
     Pose pose = {};
-    pose.height = 4;
+    pose.height = CARRIED_HEIGHT;
     pose.bodyPitch = -1.05f;
     pose.headPitch = 0.85f + sinf(time * 2.5f) * 0.05f;
     pose.headYaw = sinf(time * 1.7f) * 0.25f;
@@ -143,7 +145,7 @@ static Pose dangle(float time) {
 static Pose drop(float time) {
     float fall = Clamp(time / FALL_TIME, 0, 1);
     Pose pose = {};
-    pose.height = 4 * (1 - fall * fall);
+    pose.height = CARRIED_HEIGHT * (1 - fall * fall);
     pose.tailPitch = 1.0f - fall * 0.7f;
     setLimbs(pose, -0.4f, -0.4f, 0.4f, 0.4f);
     if (fall == 1) {
