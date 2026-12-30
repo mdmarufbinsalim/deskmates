@@ -164,15 +164,8 @@ static Mesh buildTail() {
 static Color paintLeg(Vector3 point) {
     float down = ramp(-1.5f, 0.8f - LEG_LENGTH, point.y);
     Color coat = ColorLerp(COAT, CREAM, fmaxf(0.75f * down, 0.8f * ramp(-0.2f, -0.9f, point.z)));
-    if (point.y < 0.04f - LEG_LENGTH) {
-        // The pads, seen when a paw is lifted.
-        if (Vector2Distance({point.x, point.z}, {0, 0.25f}) < 0.42f) return PAD;
-        for (float toe : {-0.5f, 0.0f, 0.5f})
-            if (Vector2Distance({point.x, point.z}, {toe, 0.98f - toe * toe * 0.6f}) < 0.17f) return PAD;
-        return coat;
-    }
-    bool gap = point.z > 1.0f && point.y < 0.65f - LEG_LENGTH && fabsf(fabsf(point.x) - 0.28f) < 0.07f;
-    return gap ? TOES : coat;
+    PawPart part = pawPart(point, LEG_LENGTH);
+    return part == PawPart::Pad ? PAD : part == PawPart::ToeGap ? TOES : coat;
 }
 
 // Feathered behind, down to a smooth paw. `knee` moves the middle of the leg

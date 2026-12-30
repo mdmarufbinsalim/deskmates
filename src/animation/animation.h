@@ -25,4 +25,6 @@ Stroke scratchStroke(float time, int paw);
 Pose animateQuadruped(Action action, float time, float stride, const TailStyle &tail);
 // A quadruped with a supple spine that curls up to sleep.
 Pose animateFeline(Action action, float time, float stride, const TailStyle &tail);
+// The same, but tilts its head at the viewer when it stands or sits still.
+Pose animateCurious(Action action, float time, float stride, const TailStyle &tail);
 Pose animateBiped(Action action, float time, float stride, const TailStyle &tail);

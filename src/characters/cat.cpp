@@ -61,14 +61,6 @@ static Color paintHead(Vector3 point, bool eyesClosed) {
     return FUR;
 }
 
-static void addWhisker(MeshData &mesh, Vector3 from, Vector3 to) {
-    const float width = 0.07f;
-    Vector3 up = {0, width, 0};
-    Vector3 corners[3] = {Vector3Add(from, up), Vector3Subtract(from, up), to};
-    // Both sides, as each triangle is only visible from the front.
-    for (int i : {0, 1, 2, 2, 1, 0}) mesh.add(corners[i], {0, 0.6f, 0.8f}, WHISKER);
-}
-
 static Color plainFur(Vector3) { return FUR; }
 
 static Mesh buildHead(bool eyesClosed) {
@@ -97,7 +89,7 @@ static Mesh buildHead(bool eyesClosed) {
     for (float side : {-1.0f, 1.0f})
         for (float row : {-1.0f, 0.0f, 1.0f})
             addWhisker(mesh, {side * 0.9f, 0.45f + row * 0.14f, 3.1f},
-                       {side * 3.7f, 0.5f + row * 0.65f, 2.7f});
+                       {side * 3.7f, 0.5f + row * 0.65f, 2.7f}, WHISKER);
     for (size_t i = 1; i < mesh.vertices.size(); i += 3) mesh.vertices[i] += NECK;
     return mesh.upload();
 }
@@ -141,15 +133,8 @@ static Mesh buildTail() {
 }
 
 static Color paintPaw(Vector3 point) {
-    if (point.y < 0.04f - LEG_LENGTH) {
-        // The pads, seen when a paw is lifted.
-        if (Vector2Distance({point.x, point.z}, {0, 0.25f}) < 0.42f) return EAR;
-        for (float toe : {-0.5f, 0.0f, 0.5f})
-            if (Vector2Distance({point.x, point.z}, {toe, 0.98f - toe * toe * 0.6f}) < 0.17f) return EAR;
-        return FUR;
-    }
-    bool gap = point.z > 1.0f && point.y < 0.65f - LEG_LENGTH && fabsf(fabsf(point.x) - 0.28f) < 0.07f;
-    return gap ? TOES : FUR;
+    PawPart part = pawPart(point, LEG_LENGTH);
+    return part == PawPart::Pad ? EAR : part == PawPart::ToeGap ? TOES : FUR;
 }
 
 // Furry down to the wrist, with a smooth paw below. `knee` moves the middle of

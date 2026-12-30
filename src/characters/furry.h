@@ -1,5 +1,6 @@
 #pragma once
 
+#include "graphics/mesh.h"
 #include "raymath.h"
 
 // Helpers for shaping and painting the furry characters.
@@ -19,3 +20,9 @@ inline bool nearLine(Vector2 point, Vector2 from, Vector2 to, float width) {
     float along = Clamp(Vector2DotProduct(offset, line) / Vector2LengthSqr(line), 0, 1);
     return Vector2Distance(offset, Vector2Scale(line, along)) < width;
 }
+
+// What a point on a leg belongs to, for legs that end in a paw at -`legLength`.
+enum class PawPart { Fur, Pad, ToeGap };
+PawPart pawPart(Vector3 point, float legLength);
+
+void addWhisker(MeshData &mesh, Vector3 from, Vector3 to, Color color);

@@ -14,6 +14,7 @@ RenderTexture2D renderPortrait(const Character &character, const CharacterModel 
     Pose pose = character.animate(Action::Idle, 0, 0, character.tail);
     pose.tailPitch = 0;
     pose.headYaw = 0;
+    pose.headTilt = 0;
     RenderTexture2D portrait = LoadRenderTexture(PORTRAIT_SIZE, PORTRAIT_SIZE);
     SetTextureFilter(portrait.texture, TEXTURE_FILTER_BILINEAR);
     BeginTextureMode(portrait);

@@ -8,6 +8,7 @@ struct Pose {
     float slump;  // slope of the back down to the head, which stays level
     float flatten;  // how much of its height the body loses when it relaxes
     float headYaw, headPitch, headDrop;
+    float headTilt;  // towards a shoulder
     float headLevel;  // how much of the body's pitch the head makes up for
     float tailYaw, tailPitch, tailDrop;
     float limbs[4];  // front left, front right, back left, back right

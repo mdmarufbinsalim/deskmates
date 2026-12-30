@@ -4,7 +4,7 @@ Small voxel characters that live on your desktop. They walk, nap, dance and dig
 on top of your other windows, and wander across all your monitors. Pick one up and
 drop it where you like, and it sleeps there until you wake it.
 
-There are five to choose from: Maple the fox, Yuki the white cat, Smokey the tabby
+There are five to choose from: Maple the fox kit, Yuki the white cat, Smokey the tabby
 cat, Biscuit the dog and Sakura the girl. The cats also have a scratching post.
 
 ## Install
@@ -135,7 +135,7 @@ files are skipped.
 
 ## Add a character
 
-1. Create `src/characters/<name>.cpp`. [`fox.cpp`](src/characters/fox.cpp) is a
+1. Create `src/characters/<name>.cpp`. [`tabby.cpp`](src/characters/tabby.cpp) is a
    good one to copy. It holds the id, name, model, colours, speeds and habits.
 2. Declare it and add it to the list in
    [`roster.cpp`](src/characters/roster.cpp).

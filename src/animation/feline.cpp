@@ -48,3 +48,14 @@ Pose animateFeline(Action action, float time, float stride, const TailStyle &tai
     if (action == Action::ChaseTail) return chaseTail(time, stride);
     return animateQuadruped(action, time, stride, tail);
 }
+
+Pose animateCurious(Action action, float time, float stride, const TailStyle &tail) {
+    Pose pose = animateFeline(action, time, stride, tail);
+    if (action != Action::Idle && action != Action::Sit) return pose;
+    // Holds each side for a while, then changes over quickly.
+    float side = Clamp(sinf(time * 1.1f + 0.5f) * 3, -1, 1);
+    side *= 1.5f - 0.5f * side * side;
+    pose.headTilt = side * 0.42f;
+    pose.headYaw = side * -0.15f;
+    return pose;
+}
