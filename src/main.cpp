@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
     if (character < 0 && argc <= 1) character = 0;
     if (character < 0) {
         TraceLog(LOG_ERROR, "Unknown character '%s'. Choose from: %s", argv[1],
-                 characterNames().c_str());
+                 characterIds().c_str());
         return 1;
     }
     // Development builds can run next to the installed one.
@@ -33,6 +33,6 @@ int main(int argc, char **argv) {
         TraceLog(LOG_INFO, "deskmates is already running");
         return 0;
     }
-    if (!prepareGraphics(CHARACTERS[character].name)) return 1;
+    if (!prepareGraphics(CHARACTERS[character].id)) return 1;
     return runApp(character, setup);
 }

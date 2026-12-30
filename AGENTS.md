@@ -24,6 +24,7 @@ app.
 - Keep it generic. Shared code must not check for a particular character;
   differences belong in the `Character` definition.
 - One file per character in `src/characters`, listed in `roster.cpp`.
+  Never change the `id` of a released character: installed copies have it saved.
 - Rows in the table in `src/animation/action.cpp` follow the order of the
   `Action` enum.
 - `assets/icons.ttf` holds only the Lucide icons in use. A new icon has to be

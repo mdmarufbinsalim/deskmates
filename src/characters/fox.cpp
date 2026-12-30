@@ -36,7 +36,7 @@ static CharacterModel loadModel() {
 }
 
 Character fox() {
-    return {"Fox", {255, 138, 61, 255}, loadModel, animateQuadruped, 130, 340, {0.5f, 6.0f, 0.45f},
+    return {"fox", "Maple", "Fox", {255, 138, 61, 255}, loadModel, animateQuadruped, 130, 340, {0.5f, 6.0f, 0.45f},
             {Action::Walk, Action::Walk, Action::Run, Action::Run, Action::Idle, Action::Sit,
              Action::Pounce, Action::Pounce, Action::Sleep}};
 }

@@ -4,7 +4,8 @@ Small voxel characters that live on your desktop. They walk, nap, dance and dig
 on top of your other windows, and wander across all your monitors. Pick one up and
 drop it where you like, and it sleeps there until you wake it.
 
-There are four to choose from: a fox, a cat, a dog and a girl.
+There are five to choose from: Maple the fox, Yuki the white cat, Smokey the tabby
+cat, Biscuit the dog and Sakura the girl. The cats also have a scratching post.
 
 ## Install
 
@@ -90,12 +91,14 @@ Quit. It downloads the new version, then restarts. On Linux this needs `curl`.
 |---|---|
 | Click | The character hops, or wakes up |
 | Drag | Picks the character up. Where you drop it, it sleeps until you click it |
-| Right-click | Opens the menu: pick an action, switch character, start at login, update, uninstall or quit |
+| Right-click | Opens the menu: pick an action, change character, start at login, update, uninstall or quit |
+| Click the portrait at the top of the menu | Opens the character screen: browse with the arrows or the small portraits, then click **Select** |
 | Right-click again, or click outside the buttons | Closes the menu |
 
 deskmates starts with the character you used last. Only one runs at a time, so
 opening it again does nothing. When it isn't running, you can also start a certain
-character from a terminal, such as `~/.local/bin/deskmates cat`.
+character from a terminal, such as `~/.local/bin/deskmates cat`. The others are
+`fox`, `tabby`, `dog` and `girl`, and their names work too.
 
 Clicks that miss the character go through to the window underneath. This works
 on Linux and Windows only.
@@ -110,7 +113,7 @@ On Debian or Ubuntu:
 ```sh
 sudo apt install build-essential cmake libgl-dev libx11-dev libxext-dev
 make run                  # the fox
-make run CHARACTER=cat    # or dog, or girl
+make run CHARACTER=cat    # or tabby, dog or girl
 ```
 
 On Windows, with Visual Studio's C++ tools:
@@ -133,11 +136,11 @@ files are skipped.
 ## Add a character
 
 1. Create `src/characters/<name>.cpp`. [`fox.cpp`](src/characters/fox.cpp) is a
-   good one to copy. It holds the model, colours, speeds and habits.
+   good one to copy. It holds the id, name, model, colours, speeds and habits.
 2. Declare it and add it to the list in
    [`roster.cpp`](src/characters/roster.cpp).
 
-It then shows up in the menu and works with `make run CHARACTER=<name>`.
+It then shows up on the character screen and works with `make run CHARACTER=<id>`.
 
 ## Add an action
 
@@ -146,7 +149,7 @@ It then shows up in the menu and works with `make run CHARACTER=<name>`.
 2. Add its row to the table in [`action.cpp`](src/animation/action.cpp), in the
    same order as the enum.
 3. Animate it in [`quadruped.cpp`](src/animation/quadruped.cpp) or
-   [`biped.cpp`](src/animation/biped.cpp). The cat has its own version of some
+   [`biped.cpp`](src/animation/biped.cpp). The white cat has its own version of some
    actions in [`feline.cpp`](src/animation/feline.cpp).
 4. Add it to the habits of the characters that should do it.
 
@@ -157,7 +160,7 @@ It then shows up in the menu and works with `make run CHARACTER=<name>`.
 | `animation` | Poses, actions and how bodies move |
 | `characters` | The characters and their models |
 | `buddy` | What a character does on the desktop, and how it is drawn |
-| `menu` | The circular menu |
+| `menu` | The circular menu and the character screen |
 | `graphics` | Voxel meshes, smooth furry shapes and canvases |
 | `setup` | Settings, shortcuts and uninstalling |
 | `update` | Finding and installing new versions |

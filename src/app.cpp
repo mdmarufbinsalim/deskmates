@@ -3,6 +3,7 @@
 #include "characters/roster.h"
 #include "graphics/canvas.h"
 #include "menu/menu.h"
+#include "menu/preview.h"
 #include "platform/desktop.h"
 #include "platform/platform.h"
 #include "platform/process.h"
@@ -62,7 +63,7 @@ static App loadApp(int character, const Setup &setup) {
     app.updater = startUpdater();
     app.setup = setup;
     addShortcuts(app.setup);
-    rememberCharacter(app.setup, CHARACTERS[character].name);
+    rememberCharacter(app.setup, CHARACTERS[character].id);
     app.menu.canSetUp = !app.setup.program.empty();
     app.menu.startsAtLogin = startsAtLogin();
     app.running = true;
@@ -92,8 +93,6 @@ static Vector2 fitOnMonitor(Vector2 position, float margin) {
 
 static void applyChoice(App &app, const MenuChoice &choice) {
     switch (choice.type) {
-        case MenuChoice::None:
-        case MenuChoice::Close: break;
         case MenuChoice::Quit: app.running = false; break;
         case MenuChoice::Update: downloadUpdate(app.updater); break;
         case MenuChoice::StartAtLogin:
@@ -112,9 +111,11 @@ static void applyChoice(App &app, const MenuChoice &choice) {
         case MenuChoice::Switch:
             app.character = choice.character;
             app.buddy.character = &CHARACTERS[choice.character];
-            rememberCharacter(app.setup, CHARACTERS[choice.character].name);
+            rememberCharacter(app.setup, CHARACTERS[choice.character].id);
+            wake(app.buddy);
             startAction(app.buddy, Action::Hop);
             break;
+        default: break;  // stays within the menu
     }
 }
 
@@ -197,7 +198,12 @@ static void placeWindow(const App &app) {
 
 static void draw(const App &app) {
     bool menuVisible = app.menu.progress > 0;
-    drawBuddy(app.buddy, app.models[app.character], app.buddyCanvas);
+    const Menu &menu = app.menu;
+    bool choosing = menu.open && menu.page == MenuPage::Characters;
+    if (choosing)
+        drawPreview(CHARACTERS[menu.browsed], app.models[menu.browsed], menu.browseTime, app.buddyCanvas);
+    else
+        drawBuddy(app.buddy, app.models[app.character], app.buddyCanvas);
     if (menuVisible) {
         BeginTextureMode(app.menuCanvas);
         ClearBackground(BLANK);
@@ -212,7 +218,10 @@ static void draw(const App &app) {
     BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
     if (menuVisible) drawCanvas(app.menuCanvas, WINDOW_CENTRE);
     Vector2 centre = {WINDOW_CENTRE.x, WINDOW_CENTRE.y - MENU_LIFT * app.menu.progress};
-    showBuddy(app.buddy, app.models[app.character], app.buddyCanvas, centre);
+    if (choosing)
+        showPreview(app.buddyCanvas, menu.browseTime, WINDOW_CENTRE);
+    else
+        showBuddy(app.buddy, app.models[app.character], app.buddyCanvas, centre);
     EndBlendMode();
     EndDrawing();
 }
@@ -238,7 +247,7 @@ int runApp(int character, Setup setup) {
         return 0;
     }
     if (app.restart) {
-        switchToProgram(app.updater->program, CHARACTERS[app.character].name);
+        switchToProgram(app.updater->program, CHARACTERS[app.character].id);
         return 1;
     }
     return 0;

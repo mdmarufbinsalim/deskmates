@@ -10,7 +10,10 @@
 const float MENU_RADIUS = 212;
 
 struct MenuChoice {
-    enum Type { None, Close, Quit, Update, StartAtLogin, Uninstall, Perform, Switch } type;
+    enum Type {
+        None, Close, Quit, Update, StartAtLogin, Uninstall, Perform, Switch,
+        OpenCharacters, Browse, Back,  // these stay within the menu
+    } type;
     Action action;
     int character;
 };
@@ -19,17 +22,24 @@ struct MenuButton {
     MenuChoice choice;
     std::string label;
     int icon;
-    float angle, distance, radius;
+    Vector2 centre;
+    float radius;
+    float stretch;  // half the length of its straight sides, 0 when round
     float hover;
     bool confirming;  // the next click on it counts
     float shown;  // 0 to 1, for buttons that join an open menu
 };
 
+enum class MenuPage { Actions, Characters };
+
 struct Menu {
-    Font text, icons;
+    Font text, title, icons;
     std::vector<RenderTexture2D> portraits;
     std::vector<MenuButton> buttons;
+    MenuPage page;
     int character;
+    int browsed;  // on the character page
+    float browseTime;  // since it was brought up
     std::string updateLabel;  // set with setUpdateLabel
     bool canSetUp;  // shows the buttons for starting at login and uninstalling
     bool startsAtLogin;

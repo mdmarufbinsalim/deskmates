@@ -44,7 +44,7 @@ static CharacterModel loadModel() {
 }
 
 Character dog() {
-    return {"Dog", {245, 180, 60, 255}, loadModel, animateQuadruped, 140, 360, {0.8f, 13.0f, 0.6f},
+    return {"dog", "Biscuit", "Dog", {245, 180, 60, 255}, loadModel, animateQuadruped, 140, 360, {0.8f, 13.0f, 0.6f},
             {Action::Walk, Action::Walk, Action::Run, Action::Run, Action::Idle, Action::Sit,
              Action::Dig, Action::Dig, Action::ChaseTail, Action::ChaseTail, Action::Sleep}};
 }

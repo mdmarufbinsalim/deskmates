@@ -23,7 +23,7 @@ struct ScratchPost {
 ScratchPost loadScratchPost();
 void unloadScratchPost(ScratchPost &post);
 
-// `time` is seconds since the scratching began.
-void scratch(ScratchPost &post, float time, float side);
+// `time` is seconds since the scratching began, `top` the height of the highest marks.
+void scratch(ScratchPost &post, float time, float side, float top);
 void updateScratchPost(ScratchPost &post, bool inUse, float dt);
 void drawScratchPost(const ScratchPost &post);

@@ -6,10 +6,11 @@
 // To add a character, define it in its own file and list it here.
 Character fox();
 Character cat();
+Character tabby();
 Character dog();
 Character girl();
 
-const std::vector<Character> CHARACTERS = {fox(), cat(), dog(), girl()};
+const std::vector<Character> CHARACTERS = {fox(), cat(), tabby(), dog(), girl()};
 
 static std::string lowercase(std::string text) {
     std::transform(text.begin(), text.end(), text.begin(),
@@ -18,14 +19,15 @@ static std::string lowercase(std::string text) {
 }
 
 int findCharacter(const std::string &name) {
+    std::string wanted = lowercase(name);
     for (size_t i = 0; i < CHARACTERS.size(); i++)
-        if (lowercase(CHARACTERS[i].name) == lowercase(name)) return (int)i;
+        if (wanted == CHARACTERS[i].id || wanted == lowercase(CHARACTERS[i].name)) return (int)i;
     return -1;
 }
 
-std::string characterNames() {
-    std::string names;
+std::string characterIds() {
+    std::string ids;
     for (const Character &character : CHARACTERS)
-        names += (names.empty() ? "" : ", ") + lowercase(character.name);
-    return names;
+        ids += (ids.empty() ? "" : ", ") + std::string(character.id);
+    return ids;
 }

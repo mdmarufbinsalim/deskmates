@@ -112,7 +112,7 @@ static CharacterModel loadModel() {
 }
 
 Character girl() {
-    return {"Girl", {255, 111, 158, 255}, loadModel, animateBiped, 90, 230, {0, 0, 0},
+    return {"girl", "Sakura", "Girl", {255, 111, 158, 255}, loadModel, animateBiped, 90, 230, {0, 0, 0},
             {Action::Walk, Action::Walk, Action::Run, Action::Idle, Action::Sit, Action::Wave,
              Action::Wave, Action::Dance, Action::Dance, Action::Twirl, Action::Sleep}};
 }

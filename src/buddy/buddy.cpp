@@ -178,7 +178,9 @@ void updateBuddy(Buddy &buddy, float dt) {
     if (buddy.action == Action::Dig && buddy.actionTime > DIG_DELAY)
         throwMud(buddy.mud, buddy.yaw, dt);
     bool scratching = buddy.action == Action::Scratch;
-    if (scratching) scratch(buddy.scratchPost, buddy.actionTime, buddy.restYaw < 0 ? -1.0f : 1.0f);
+    if (scratching)
+        scratch(buddy.scratchPost, buddy.actionTime, buddy.restYaw < 0 ? -1.0f : 1.0f,
+                buddy.character->scratchTop);
     updateScratchPost(buddy.scratchPost, scratching, dt);
     updateMud(buddy.mud, groundShift(Vector2Subtract(buddy.position, before)), dt);
 }

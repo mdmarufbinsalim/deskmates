@@ -7,6 +7,6 @@
 
 extern const std::vector<Character> CHARACTERS;
 
-// Ignores case. Returns -1 when there is no such character.
+// Takes an id or a name and ignores case. Returns -1 when there is no such character.
 int findCharacter(const std::string &name);
-std::string characterNames();
+std::string characterIds();

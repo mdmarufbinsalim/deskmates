@@ -25,7 +25,7 @@ const float BALL_RADIUS = 1.25f, STRING_LENGTH = 5.6f;
 const float BALL_YAW = 1.4f;  // the side away from the character
 const float POP_TIME = 0.3f;
 const size_t MOST_MARKS = 8;
-const float MARK_LENGTH = 2.2f;
+const float MARK_LENGTH = 2.2f, LOWEST_MARK = 8.9f;
 
 struct Ring {
     float radius, y;
@@ -181,7 +181,7 @@ static float randomBetween(float low, float high) {
     return Lerp(low, high, GetRandomValue(0, 1000) / 1000.0f);
 }
 
-void scratch(ScratchPost &post, float time, float side) {
+void scratch(ScratchPost &post, float time, float side, float highest) {
     post.side = side;
     for (int paw = 0; paw < 2; paw++) {
         Stroke stroke = scratchStroke(time, paw);
@@ -190,7 +190,8 @@ void scratch(ScratchPost &post, float time, float side) {
             post.strokes[paw] = stroke.count;
             // Works its way down the post in rows, so that single marks stay visible.
             float angle = (paw == 0 ? 1 : -1) * randomBetween(0.42f, 0.56f);
-            float top = 14.6f - (stroke.count - 1) % 4 * 1.9f + randomBetween(-0.3f, 0.3f);
+            float down = (stroke.count - 1) % 4 / 3.0f;
+            float top = Lerp(highest, LOWEST_MARK, down) + randomBetween(-0.3f, 0.3f);
             post.marks.push_back({angle, top, 0});
             if (post.marks.size() > MOST_MARKS) post.marks.erase(post.marks.begin());
         }
