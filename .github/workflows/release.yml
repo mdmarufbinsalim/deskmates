@@ -1,9 +1,11 @@
-# Builds every push to main and publishes it as a release.
+# Builds every push to main and publishes it as a release, unless it only changes
+# documentation.
 name: Release
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
 
 # One at a time, so that the newest push is also the latest release.
 concurrency: release

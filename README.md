@@ -61,8 +61,21 @@ processor.
 
 ### Uninstall
 
-Quit deskmates and delete the program. On Windows, also delete the folder
-`%LOCALAPPDATA%\deskmates` if it exists.
+These quit deskmates and remove everything it installed.
+
+Linux:
+
+```sh
+pkill -x deskmates; rm -f ~/.local/bin/deskmates ~/.local/bin/deskmates.old
+```
+
+Windows, in PowerShell:
+
+```powershell
+Stop-Process -Name deskmates -Force -ErrorAction SilentlyContinue; Start-Sleep 1; Remove-Item "$env:LOCALAPPDATA\deskmates" -Recurse -Force
+```
+
+If you put the program somewhere else, delete it there too.
 
 ## Updates
 
@@ -107,7 +120,8 @@ Your own builds don't update themselves.
 ## Releases
 
 Every push to `main` is built for Linux and Windows and published as a release by
-[`release.yml`](.github/workflows/release.yml).
+[`release.yml`](.github/workflows/release.yml). Pushes that only change Markdown
+files are skipped.
 
 ## Add a character
 
