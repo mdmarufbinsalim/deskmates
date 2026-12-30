@@ -14,7 +14,9 @@ permissions:
   contents: read
 
 env:
-  VERSION: 1.0.${{ github.run_number }}
+  # GitHub counts the runs. Raise 1.1 if the count ever restarts, as in a new
+  # repository, because installed copies only accept higher versions.
+  VERSION: 1.1.${{ github.run_number }}
 
 jobs:
   linux:
