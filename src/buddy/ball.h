@@ -21,8 +21,6 @@ void unloadBall(Ball &ball);
 void throwBall(Ball &ball, Vector2 landing, float seconds);
 // `time` is seconds since it was thrown.
 void flyBall(Ball &ball, float time);
-// Hops on the spot, lower each time.
-void bounceBall(Ball &ball, float time, float height);
 void updateBall(Ball &ball, bool inUse, bool gripped, float dt);
 
 // Both places are relative to the buddy.

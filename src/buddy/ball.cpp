@@ -78,10 +78,6 @@ void flyBall(Ball &ball, float time) {
     ball.turn = QuaternionNormalize(QuaternionMultiply(roll, ball.turn));
 }
 
-void bounceBall(Ball &ball, float time, float height) {
-    ball.height = height * fabsf(sinf(time * 7.5f)) * expf(-time * 2.2f);
-}
-
 void updateBall(Ball &ball, bool inUse, bool gripped, float dt) {
     ball.shown = Clamp(ball.shown + (inUse ? dt : -dt) / SHOW_TIME, 0, 1);
     if (inUse) ball.grip = Clamp(ball.grip + (gripped ? dt : -dt) / GRIP_TIME, 0, 1);

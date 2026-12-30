@@ -1,9 +1,8 @@
 #include "buddy/fetch.h"
 #include "raymath.h"
 
-// From the middle of the body to a ball at the mouth, and to one it bows to.
+// From the middle of the body to a ball it picks up, and to one it bows to.
 const float REACH = 11, BOW_REACH = 14;
-const float ROLL_TIME = 0.4f;  // from the one to the other
 // The ball gets ahead by a third of this, and has to stay inside the window.
 const int SHORTEST_THROW = 280, LONGEST_THROW = 380;
 const int MOST_RISE = 80;
@@ -37,8 +36,13 @@ static Vector2 throwTarget(Vector2 position) {
     return {x, Clamp(y, area.y + MONITOR_MARGIN, area.y + area.height - MONITOR_MARGIN)};
 }
 
-void startFetch(Buddy &buddy) {
+static void placeBall(Buddy &buddy) {
     buddy.ball.spot = inFront(buddy.position, buddy.restYaw, BOW_REACH);
+    buddy.ball.height = 0;
+}
+
+void startFetch(Buddy &buddy) {
+    placeBall(buddy);
     buddy.ball.grip = 0;
 }
 
@@ -58,7 +62,10 @@ bool continueFetch(Buddy &buddy) {
             buddy.target = buddy.fetchStart;
             startAction(buddy, Action::FetchCarry);
             return true;
-        case Action::FetchCarry: startAction(buddy, Action::FetchDrop); return true;
+        case Action::FetchCarry:
+            placeBall(buddy);
+            startAction(buddy, Action::FetchDrop);
+            return true;
         case Action::FetchDrop:
             if (GetRandomValue(0, 1)) return false;
             startAction(buddy, Action::Fetch);
@@ -75,18 +82,10 @@ void updateFetch(Buddy &buddy, float dt) {
     float time = buddy.actionTime;
     bool gripped = false;
     switch (buddy.action) {
-        case Action::Fetch: bounceBall(buddy.ball, time, 3.5f); break;
         case Action::FetchChase: flyBall(buddy.ball, time); break;
         case Action::FetchPick: gripped = time > PICK_DELAY; break;
         case Action::FetchCarry: gripped = true; break;
-        case Action::FetchDrop: {
-            float released = fmaxf(time - DROP_DELAY, 0);
-            gripped = released == 0;
-            buddy.ball.spot = inFront(buddy.position, buddy.restYaw,
-                                      Lerp(REACH, BOW_REACH, fminf(released / ROLL_TIME, 1)));
-            bounceBall(buddy.ball, released, 1.5f);
-            break;
-        }
+        case Action::FetchDrop: gripped = time < DROP_DELAY; break;
         default: break;
     }
     updateBall(buddy.ball, isFetching(buddy), gripped, dt);
