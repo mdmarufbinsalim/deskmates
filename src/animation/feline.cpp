@@ -23,7 +23,28 @@ static Pose curlUp(float time) {
     return pose;
 }
 
+// Bent round like a C, with the head after a tail that keeps slipping away. It
+// turns left, the way the body spins.
+static Pose chaseTail(float time, float stride) {
+    float lunge = sinf(time * 5);
+    float step = sinf(stride), lift = cosf(stride);
+    Pose pose = {};
+    pose.height = -0.35f + fabsf(lift) * 0.5f;
+    pose.bodyPitch = 0.08f + lunge * 0.05f;
+    pose.bodySway = lunge * 0.35f;  // speeds up and slows down
+    pose.spineCurl = 1.75f + lunge * 0.2f;
+    pose.headYaw = 1.15f + lunge * 0.2f;
+    pose.headPitch = 0.32f - lunge * 0.12f;
+    pose.headDrop = 1.3f + lunge * 0.3f;
+    pose.tailYaw = -0.65f + sinf(time * 5 - 0.9f) * 0.2f;
+    pose.tailCurl = -1.5f;
+    pose.tailPitch = 0.1f + lift * 0.08f;
+    setLimbs(pose, step * 0.75f - 0.15f, -step * 0.75f - 0.15f, -step * 0.5f, step * 0.5f);
+    return pose;
+}
+
 Pose animateFeline(Action action, float time, float stride, const TailStyle &tail) {
     if (action == Action::Sleep) return curlUp(time);
+    if (action == Action::ChaseTail) return chaseTail(time, stride);
     return animateQuadruped(action, time, stride, tail);
 }

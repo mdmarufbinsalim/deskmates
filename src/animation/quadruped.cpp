@@ -119,13 +119,6 @@ static Pose dig(float time) {
     return pose;
 }
 
-static Pose chaseTail(float stride) {
-    Pose pose = walk(stride, {0.3f, 0, 0});
-    pose.headYaw = 0.8f;
-    pose.tailYaw = -0.8f;
-    return pose;
-}
-
 const float CARRIED_HEIGHT = 2.2f;  // leaves room for the ears above
 
 // Kicks at first, then hangs loosely.
@@ -199,7 +192,6 @@ Pose animateQuadruped(Action action, float time, float stride, const TailStyle &
         case Action::Dig: return dig(time);
         case Action::Dangle: return dangle(time);
         case Action::Drop: return drop(time);
-        case Action::ChaseTail: return chaseTail(stride);
         default: return idle(time, tail);
     }
 }
