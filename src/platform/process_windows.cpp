@@ -52,6 +52,13 @@ std::filesystem::path executablePath() {
     return std::wstring(path, length);
 }
 
+bool claimName(const std::string &name) {
+    std::wstring mutexName = L"Local\\" + std::filesystem::u8path(name).wstring();
+    HANDLE mutex = CreateMutexW(nullptr, FALSE, mutexName.c_str());
+    // After an update or a restart, the previous process may still be closing.
+    return !mutex || WaitForSingleObject(mutex, 3000) != WAIT_TIMEOUT;
+}
+
 int runProgram(const std::filesystem::path &program, const std::vector<std::string> &arguments) {
     return runIn({}, program, arguments);
 }

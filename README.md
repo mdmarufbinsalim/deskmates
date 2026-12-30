@@ -91,7 +91,8 @@ version, then restarts. On Linux this needs `curl`.
 | Right-click again, or click outside the buttons | Closes the menu |
 
 deskmates starts with the character you used last. To pick another from a terminal,
-add its name, such as `deskmates cat`.
+add its name, such as `deskmates cat`. Only one runs at a time, so opening it again
+does nothing.
 
 Clicks that miss the character go through to the window underneath. This works
 on Linux and Windows only.
