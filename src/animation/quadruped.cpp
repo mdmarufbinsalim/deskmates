@@ -126,6 +126,34 @@ static Pose chaseTail(float stride) {
     return pose;
 }
 
+// Kicks at first, then hangs loosely.
+static Pose dangle(float time) {
+    float kick = sinf(time * 17) * (0.15f + 0.6f * expf(-time * 1.2f));
+    Pose pose = {};
+    pose.height = 4;
+    pose.bodyPitch = -1.05f;
+    pose.headPitch = 0.85f + sinf(time * 2.5f) * 0.05f;
+    pose.headYaw = sinf(time * 1.7f) * 0.25f;
+    pose.tailPitch = -0.5f;
+    pose.tailYaw = sinf(time * 5) * 0.4f;
+    setLimbs(pose, 0.35f + kick, 0.35f - kick, 0.75f - kick, 0.75f + kick);
+    return pose;
+}
+
+static Pose drop(float time) {
+    float fall = Clamp(time / FALL_TIME, 0, 1);
+    Pose pose = {};
+    pose.height = 4 * (1 - fall * fall);
+    pose.tailPitch = 1.0f - fall * 0.7f;
+    setLimbs(pose, -0.4f, -0.4f, 0.4f, 0.4f);
+    if (fall == 1) {
+        pose.height = -1.5f;
+        pose.headPitch = 0.15f;
+        setLimbs(pose, -0.8f, -0.8f, 0.8f, 0.8f);
+    }
+    return pose;
+}
+
 Pose animateQuadruped(Action action, float time, float stride, const TailStyle &tail) {
     switch (action) {
         case Action::Walk: return walk(stride, tail);
@@ -137,6 +165,8 @@ Pose animateQuadruped(Action action, float time, float stride, const TailStyle &
         case Action::Stretch: return stretch(time);
         case Action::Groom: return groom(time);
         case Action::Dig: return dig(time);
+        case Action::Dangle: return dangle(time);
+        case Action::Drop: return drop(time);
         case Action::ChaseTail: return chaseTail(stride);
         default: return idle(time, tail);
     }

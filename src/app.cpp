@@ -15,12 +15,22 @@
 const int WINDOW_SIZE = 440;
 const Vector2 WINDOW_CENTRE = {WINDOW_SIZE / 2.0f, WINDOW_SIZE / 2.0f};
 const int CLICK_RADIUS = 60;
+const float DRAG_DISTANCE = 6;  // less than this is a click
+const float GRIP_SPEED = 14;
+const float DROP_MARGIN = VIEW_SIZE / 4.0f;  // keeps it within reach
+
+struct Drag {
+    enum State { None, Pressed, Carrying } state;
+    Vector2 start;
+    Vector2 slack;  // from the cursor to the grip, closes after picking up
+};
 
 struct App {
     std::vector<CharacterModel> models;  // same order as CHARACTERS
     int character;
     Buddy buddy;
     Menu menu;
+    Drag drag;
     RenderTexture2D buddyCanvas, menuCanvas;
     Updater updater;
     Setup setup;
@@ -66,13 +76,12 @@ static void unloadApp(App &app) {
     UnloadRenderTexture(app.buddyCanvas);
 }
 
-// The nearest place where the whole menu fits on the current monitor.
-static Vector2 menuSpot(Vector2 position) {
+// The nearest place at least `margin` away from the edges of the current monitor.
+static Vector2 fitOnMonitor(Vector2 position, float margin) {
     for (int i = 0; i < GetMonitorCount(); i++) {
         Vector2 corner = GetMonitorPosition(i);
         float width = (float)GetMonitorWidth(i), height = (float)GetMonitorHeight(i);
         if (!CheckCollisionPointRec(position, {corner.x, corner.y, width, height})) continue;
-        float margin = WINDOW_SIZE / 2.0f;
         return {Clamp(position.x, corner.x + margin, corner.x + width - margin),
                 Clamp(position.y, corner.y + margin, corner.y + height - margin)};
     }
@@ -94,7 +103,10 @@ static void applyChoice(App &app, const MenuChoice &choice) {
             app.uninstall = true;
             app.running = false;
             break;
-        case MenuChoice::Perform: startAction(app.buddy, choice.action); break;
+        case MenuChoice::Perform:
+            if (choice.action != Action::Sleep) wake(app.buddy);
+            startAction(app.buddy, choice.action);
+            break;
         case MenuChoice::Switch:
             app.character = choice.character;
             app.buddy.character = &CHARACTERS[choice.character];
@@ -110,7 +122,39 @@ static void toggleMenu(App &app) {
         return;
     }
     openMenu(app.menu, app.character);
-    app.buddy.holdSpot = menuSpot(app.buddy.position);
+    app.buddy.holdSpot = fitOnMonitor(app.buddy.position, WINDOW_SIZE / 2.0f);
+}
+
+static void tap(Buddy &buddy) {
+    wake(buddy);
+    if (buddy.action != Action::Hop) startAction(buddy, Action::Hop);
+}
+
+static void updateDrag(App &app, bool pressed, float dt) {
+    Buddy &buddy = app.buddy;
+    Drag &drag = app.drag;
+    int x, y;
+    platformCursor(x, y);
+    Vector2 cursor = {(float)x, (float)y};
+    Vector2 grip = gripOffset(buddy, app.models[app.character]);
+
+    if (pressed) drag = {Drag::Pressed, cursor, {}};
+    if (drag.state == Drag::Pressed && Vector2Distance(cursor, drag.start) > DRAG_DISTANCE) {
+        drag.state = Drag::Carrying;
+        drag.slack = Vector2Subtract(Vector2Add(buddy.position, grip), cursor);
+        pickUp(buddy);
+    }
+    if (drag.state == Drag::Carrying) {
+        drag.slack = Vector2Scale(drag.slack, 1 - fminf(GRIP_SPEED * dt, 1));
+        buddy.holdSpot = Vector2Subtract(Vector2Add(cursor, drag.slack), grip);
+    }
+    if (drag.state == Drag::None || IsMouseButtonDown(MOUSE_BUTTON_LEFT)) return;
+
+    if (drag.state == Drag::Carrying)
+        dropToSleep(buddy, fitOnMonitor(buddy.position, DROP_MARGIN));
+    else
+        tap(buddy);
+    drag.state = Drag::None;
 }
 
 static void update(App &app, float dt) {
@@ -124,9 +168,8 @@ static void update(App &app, float dt) {
     bool menuWasOpen = app.menu.open;
     Vector2 mouse = Vector2Subtract(GetMousePosition(), WINDOW_CENTRE);
     applyChoice(app, updateMenu(app.menu, mouse, IsCursorOnScreen(), clicked, dt));
-    if (clicked && !menuWasOpen && app.buddy.action != Action::Hop)
-        startAction(app.buddy, Action::Hop);
-    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) toggleMenu(app);
+    updateDrag(app, clicked && !menuWasOpen, dt);
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && app.drag.state == Drag::None) toggleMenu(app);
 
     app.buddy.held = app.menu.open;
     updateBuddy(app.buddy, dt);
@@ -140,10 +183,13 @@ static void placeWindow(const App &app) {
         platformSetClickArea(WINDOW_SIZE / 2, WINDOW_SIZE / 2, (int)MENU_RADIUS);
         return;
     }
+    if (app.drag.state == Drag::Carrying) {
+        platformSetClickArea(WINDOW_SIZE / 2, WINDOW_SIZE / 2, WINDOW_SIZE);
+        return;
+    }
     Vector3 middle = {0, 8 + buddy.pose.height * app.models[app.character].rig.scale, 0};
-    Vector2 centre = GetWorldToScreenEx(middle, CAMERA, VIEW_SIZE, VIEW_SIZE);
-    int offset = (WINDOW_SIZE - VIEW_SIZE) / 2;
-    platformSetClickArea((int)centre.x + offset, (int)centre.y + offset, CLICK_RADIUS);
+    Vector2 centre = Vector2Add(WINDOW_CENTRE, screenOffset(middle));
+    platformSetClickArea((int)centre.x, (int)centre.y, CLICK_RADIUS);
 }
 
 static void draw(const App &app) {
@@ -162,7 +208,7 @@ static void draw(const App &app) {
     ClearBackground(BLANK);
     BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
     if (menuVisible) drawCanvas(app.menuCanvas, WINDOW_CENTRE);
-    drawCanvas(app.buddyCanvas, WINDOW_CENTRE);
+    showBuddy(app.buddy, app.models[app.character], app.buddyCanvas, WINDOW_CENTRE);
     EndBlendMode();
     EndDrawing();
 }

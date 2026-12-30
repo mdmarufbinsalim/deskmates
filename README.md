@@ -86,7 +86,8 @@ version, then restarts. On Linux this needs `curl`.
 
 | Input | Result |
 |---|---|
-| Click | The character hops |
+| Click | The character hops, or wakes up |
+| Drag | Picks the character up. Where you drop it, it sleeps until you click it |
 | Right-click | Opens the menu: pick an action, switch character, start at login, update, uninstall or quit |
 | Right-click again, or click outside the buttons | Closes the menu |
 

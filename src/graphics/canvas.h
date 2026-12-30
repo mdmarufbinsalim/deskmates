@@ -7,3 +7,6 @@ const int SMOOTHING = 2;
 
 RenderTexture2D loadCanvas(int size);
 void drawCanvas(RenderTexture2D canvas, Vector2 centre);
+
+// `area` is where the canvas goes before it turns around `pivot`.
+void drawCanvasTurned(RenderTexture2D canvas, Rectangle area, Vector2 pivot, float degrees);

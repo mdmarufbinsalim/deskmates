@@ -77,6 +77,30 @@ static Pose twirl(float stride) {
     return pose;
 }
 
+// Kicks at first, then hangs loosely.
+static Pose dangle(float time) {
+    float kick = sinf(time * 15) * (0.12f + 0.6f * expf(-time * 1.2f));
+    Pose pose = {};
+    pose.height = 3;
+    pose.headPitch = 0.12f + sinf(time * 2.5f) * 0.05f;
+    pose.headYaw = sinf(time * 1.7f) * 0.25f;
+    pose.tailPitch = 0.15f;
+    pose.armRaise[0] = 0.9f + kick * 0.5f;
+    pose.armRaise[1] = 0.9f - kick * 0.5f;
+    setLimbs(pose, 0, 0, kick, -kick);
+    return pose;
+}
+
+static Pose drop(float time) {
+    float fall = Clamp(time / FALL_TIME, 0, 1);
+    Pose pose = {};
+    pose.height = 3 * (1 - fall * fall);
+    pose.tailPitch = 0.6f * (1 - fall);
+    pose.armRaise[0] = pose.armRaise[1] = Lerp(2.2f, 0.8f, fall);
+    if (fall == 1) pose.headPitch = 0.2f;
+    return pose;
+}
+
 Pose animateBiped(Action action, float time, float stride, const TailStyle &) {
     switch (action) {
         case Action::Walk: return step(stride, 0.5f, 0);
@@ -86,6 +110,8 @@ Pose animateBiped(Action action, float time, float stride, const TailStyle &) {
         case Action::Hop: return jump(time);
         case Action::Wave: return wave(time);
         case Action::Dance: return dance(time);
+        case Action::Dangle: return dangle(time);
+        case Action::Drop: return drop(time);
         case Action::Twirl: return twirl(stride);
         default: return stand(time);
     }

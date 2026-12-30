@@ -20,10 +20,28 @@ struct Buddy {
     Pose pose;
     Mud mud;
     bool held;  // stays at holdSpot while the menu is open
-    Vector2 holdSpot;
+    Vector2 holdSpot;  // also follows the cursor while carried
+    bool napping;  // sleeps at napSpot until woken
+    Vector2 napSpot;
+    float swing, swingSpeed;  // radians, around the grip
+    float stretch, stretchSpeed;  // 0 is the normal height, 0.5 half as much again
 };
 
 Buddy createBuddy(const Character &character);
 void startAction(Buddy &buddy, Action action);
 void updateBuddy(Buddy &buddy, float dt);
+
+// Until it is dropped, the buddy stays exactly at holdSpot.
+void pickUp(Buddy &buddy);
+void dropToSleep(Buddy &buddy, Vector2 spot);
+void wake(Buddy &buddy);
+
 void drawBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D canvas);
+
+// Shows the drawn canvas, swinging and stretching.
+void showBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D canvas,
+               Vector2 centre);
+
+// Distance in pixels from the buddy's position to a point of its model.
+Vector2 screenOffset(Vector3 point);
+Vector2 gripOffset(const Buddy &buddy, const CharacterModel &model);

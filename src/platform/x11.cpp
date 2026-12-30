@@ -42,3 +42,11 @@ void platformSetClickArea(int x, int y, int radius) {
     XShapeCombineRectangles(display, window, ShapeInput, 0, 0, rows.data(),
                             (int)rows.size(), ShapeSet, Unsorted);
 }
+
+void platformCursor(int &x, int &y) {
+    Window root, child;
+    int windowX, windowY;
+    unsigned buttons;
+    XQueryPointer(display, DefaultRootWindow(display), &root, &child, &x, &y, &windowX, &windowY,
+                  &buttons);
+}

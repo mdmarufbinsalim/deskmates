@@ -16,10 +16,19 @@ static Matrix joint(Vector3 position, float pitch, float yaw, Matrix parent) {
     return MatrixMultiply(local, parent);
 }
 
+static Matrix bodyJoint(const Rig &rig, const Pose &pose, float yaw) {
+    return joint({0, rig.hipHeight + pose.height, 0}, pose.bodyPitch, yaw + pose.bodySway,
+                 MatrixScale(rig.scale, rig.scale, rig.scale));
+}
+
+Vector3 gripPoint(const CharacterModel &model, const Pose &pose, float yaw) {
+    Vector3 neck = model.rig.head;
+    return Vector3Transform({neck.x, neck.y + 2, neck.z - 1}, bodyJoint(model.rig, pose, yaw));
+}
+
 void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, bool eyesClosed) {
     const Rig &rig = model.rig;
-    Matrix body = joint({0, rig.hipHeight + pose.height, 0}, pose.bodyPitch,
-                        yaw + pose.bodySway, MatrixScale(rig.scale, rig.scale, rig.scale));
+    Matrix body = bodyJoint(rig, pose, yaw);
     DrawMesh(model.body, model.material, body);
 
     Vector3 head = {rig.head.x, rig.head.y - pose.headDrop, rig.head.z};

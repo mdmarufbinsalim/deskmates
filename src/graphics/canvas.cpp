@@ -7,10 +7,14 @@ RenderTexture2D loadCanvas(int size) {
 }
 
 void drawCanvas(RenderTexture2D canvas, Vector2 centre) {
-    // Render textures are stored upside down.
-    Rectangle source = {0, 0, (float)canvas.texture.width, -(float)canvas.texture.height};
     float width = (float)canvas.texture.width / SMOOTHING;
     float height = (float)canvas.texture.height / SMOOTHING;
-    DrawTexturePro(canvas.texture, source, {centre.x, centre.y, width, height},
-                   {width / 2, height / 2}, 0, WHITE);
+    drawCanvasTurned(canvas, {centre.x - width / 2, centre.y - height / 2, width, height}, centre, 0);
+}
+
+void drawCanvasTurned(RenderTexture2D canvas, Rectangle area, Vector2 pivot, float degrees) {
+    // Render textures are stored upside down.
+    Rectangle source = {0, 0, (float)canvas.texture.width, -(float)canvas.texture.height};
+    DrawTexturePro(canvas.texture, source, {pivot.x, pivot.y, area.width, area.height},
+                   {pivot.x - area.x, pivot.y - area.y}, degrees, WHITE);
 }

@@ -27,7 +27,10 @@ Menu loadMenu(const std::vector<CharacterModel> &models) {
     menu.text = loadFont(INTER_TTF, sizeof(INTER_TTF), TEXT_SIZE, nullptr, 0);
 
     std::vector<int> icons = {ICON_POWER, ICON_DOWNLOAD, ICON_SWITCH_OFF, ICON_SWITCH_ON, ICON_BIN};
-    for (int i = 0; i < ACTION_COUNT; i++) icons.push_back(actionInfo((Action)i).icon);
+    for (int i = 0; i < ACTION_COUNT; i++) {
+        int icon = actionInfo((Action)i).icon;
+        if (icon) icons.push_back(icon);
+    }
     menu.icons = loadFont(ICONS_TTF, sizeof(ICONS_TTF), ICON_SIZE, icons.data(), (int)icons.size());
 
     for (size_t i = 0; i < models.size(); i++)

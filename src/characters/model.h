@@ -19,3 +19,6 @@ struct CharacterModel {
 
 void unloadCharacter(CharacterModel &model);
 void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, bool eyesClosed);
+
+// The back of the neck, where the character is picked up.
+Vector3 gripPoint(const CharacterModel &model, const Pose &pose, float yaw);

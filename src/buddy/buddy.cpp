@@ -8,6 +8,10 @@ const float SPIN_SPEED = 7.0f;
 const float SPIN_STRIDE_SPEED = 14.0f;
 const float HOLD_SPEED = 10.0f;
 const float DIG_DELAY = 0.3f;  // lets the paws reach the ground first
+const float SWING_PER_SPEED = 0.0007f;  // radians for each pixel per second
+const float SWING_LIMIT = 0.9f;
+const float PICK_UP_JOLT = 5.0f;
+const float LANDING_JOLT = -8.0f;
 
 static Vector2 randomSpot() {
     int monitor = GetRandomValue(0, GetMonitorCount() - 1);
@@ -39,7 +43,28 @@ Buddy createBuddy(const Character &character) {
     return buddy;
 }
 
+void pickUp(Buddy &buddy) {
+    buddy.napping = false;
+    buddy.stretchSpeed = PICK_UP_JOLT;
+    startAction(buddy, Action::Dangle);
+}
+
+void dropToSleep(Buddy &buddy, Vector2 spot) {
+    buddy.napping = true;
+    buddy.napSpot = spot;
+    startAction(buddy, Action::Drop);
+}
+
+void wake(Buddy &buddy) {
+    buddy.napping = false;
+}
+
 static void startNextAction(Buddy &buddy) {
+    if (buddy.napping) {
+        startAction(buddy, Action::Sleep);
+        buddy.actionLength = INFINITY;
+        return;
+    }
     // Mud can't be drawn outside the window, so stay until it has gone.
     if (!buddy.mud.clods.empty()) {
         startAction(buddy, Action::Idle);
@@ -97,6 +122,29 @@ static void turn(Buddy &buddy, float targetYaw, float dt) {
     buddy.yaw += difference * fminf(TURN_SPEED * dt, 1);
 }
 
+static void updateSpring(float &value, float &speed, float target, float stiffness, float damping,
+                         float dt) {
+    // Small steps keep it steady when frames are slow.
+    const int steps = 1 + (int)(dt * 120);
+    dt /= steps;
+    for (int i = 0; i < steps; i++) {
+        speed += ((target - value) * stiffness - speed * damping) * dt;
+        value += speed * dt;
+    }
+}
+
+static void updateSprings(Buddy &buddy, Vector2 moved, float dt) {
+    float lean = 0;
+    if (buddy.action == Action::Dangle && dt > 0)
+        lean = Clamp(moved.x / dt * SWING_PER_SPEED, -SWING_LIMIT, SWING_LIMIT);
+    bool landed = buddy.action == Action::Drop && buddy.actionTime >= FALL_TIME &&
+                  buddy.actionTime - dt < FALL_TIME;
+    if (landed) buddy.stretchSpeed = LANDING_JOLT;
+    float grip = buddy.action == Action::Dangle ? 1.0f : 3.0f;  // settles faster once released
+    updateSpring(buddy.swing, buddy.swingSpeed, lean, 80 * grip, 3.5f * grip * grip, dt);
+    updateSpring(buddy.stretch, buddy.stretchSpeed, 0, 450, 13, dt);
+}
+
 static void updatePose(Buddy &buddy, float dt) {
     const Character &character = *buddy.character;
     Pose goal = character.animate(buddy.action, buddy.actionTime, buddy.stride, character.tail);
@@ -109,14 +157,19 @@ void updateBuddy(Buddy &buddy, float dt) {
 
     const ActionInfo &info = actionInfo(buddy.action);
     float targetYaw = info.has(MOVES_TO_TARGET) ? moveToTarget(buddy, dt) : buddy.restYaw;
-    if (buddy.held)
+    if (buddy.action == Action::Dangle)
+        buddy.position = buddy.holdSpot;
+    else if (buddy.held)
         buddy.position = Vector2Lerp(buddy.position, buddy.holdSpot, fminf(HOLD_SPEED * dt, 1));
+    else if (buddy.napping)
+        buddy.position = Vector2Lerp(buddy.position, buddy.napSpot, fminf(HOLD_SPEED * dt, 1));
 
     bool arrived = Vector2Distance(buddy.position, buddy.target) < 1.0f;
     if (arrived) buddy.target = randomSpot();
     if (buddy.actionTime >= buddy.actionLength || (arrived && info.has(ENDS_ON_ARRIVAL)))
         startNextAction(buddy);
 
+    updateSprings(buddy, Vector2Subtract(buddy.position, before), dt);
     turn(buddy, targetYaw, dt);
     updatePose(buddy, dt);
 

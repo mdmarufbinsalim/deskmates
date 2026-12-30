@@ -1,5 +1,7 @@
 #include "animation/action.h"
 
+#include <cmath>
+
 const float TRAVEL_LIMIT = 60;  // travelling normally ends on arrival
 const float POUNCE_TIME = POUNCE_CROUCH_TIME + POUNCE_LEAP_TIME;
 
@@ -19,6 +21,8 @@ static const ActionInfo ACTIONS[] = {
     {"Wave", 0xe1d7, 3, 6, 0},
     {"Dance", 0xe122, 3, 6, 0},
     {"Twirl", 0xe1b0, 3, 6, SPINS},
+    {"Dangle", 0, INFINITY, INFINITY, 0},
+    {"Drop", 0, 0.6f, 0.6f, 0},
 };
 static_assert(sizeof(ACTIONS) / sizeof(ACTIONS[0]) == ACTION_COUNT, "every action needs a row");
 

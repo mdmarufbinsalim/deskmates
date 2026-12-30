@@ -4,13 +4,15 @@ enum class Action {
     Idle, Walk, Run, Sit, Sleep, Hop,
     Pounce, Stretch, Groom, Dig, ChaseTail,
     Wave, Dance, Twirl,
+    Dangle, Drop,
 };
 
-const int ACTION_COUNT = (int)Action::Twirl + 1;
+const int ACTION_COUNT = (int)Action::Drop + 1;
 
 const float POUNCE_CROUCH_TIME = 0.9f;
 const float POUNCE_LEAP_TIME = 0.6f;
 const float HOP_TIME = 0.5f;
+const float FALL_TIME = 0.2f;  // the first part of Drop
 
 enum ActionFlags : unsigned {
     MOVES_TO_TARGET = 1 << 0,
@@ -21,7 +23,7 @@ enum ActionFlags : unsigned {
 
 struct ActionInfo {
     const char *label;
-    int icon;  // Lucide codepoint
+    int icon;  // Lucide codepoint, 0 for actions that are never in the menu
     float minSeconds, maxSeconds;
     unsigned flags;
 

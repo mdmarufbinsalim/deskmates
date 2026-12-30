@@ -32,3 +32,24 @@ void drawBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D 
     }
     EndTextureMode();
 }
+
+Vector2 screenOffset(Vector3 point) {
+    Vector2 spot = GetWorldToScreenEx(point, CAMERA, VIEW_SIZE, VIEW_SIZE);
+    return Vector2SubtractValue(spot, VIEW_SIZE / 2.0f);
+}
+
+Vector2 gripOffset(const Buddy &buddy, const CharacterModel &model) {
+    return screenOffset(gripPoint(model, buddy.pose, buddy.yaw));
+}
+
+void showBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D canvas,
+               Vector2 centre) {
+    Vector2 grip = Vector2Add(centre, gripOffset(buddy, model));
+    // Stretches away from the hand that holds it, or from the ground.
+    Vector2 fixed = buddy.action == Action::Dangle ? grip : Vector2Add(centre, screenOffset({0, 0, 0}));
+    float tall = 1 + buddy.stretch, wide = 1 / sqrtf(tall);
+    Rectangle area = {fixed.x + (centre.x - VIEW_SIZE / 2.0f - fixed.x) * wide,
+                      fixed.y + (centre.y - VIEW_SIZE / 2.0f - fixed.y) * tall,
+                      VIEW_SIZE * wide, VIEW_SIZE * tall};
+    drawCanvasTurned(canvas, area, grip, buddy.swing * RAD2DEG);
+}

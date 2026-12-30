@@ -23,6 +23,13 @@ bool platformInit() {
     return true;
 }
 
+void platformCursor(int &x, int &y) {
+    static POINT cursor;  // kept for when Windows doesn't say, as on the lock screen
+    GetCursorPos(&cursor);
+    x = cursor.x;
+    y = cursor.y;
+}
+
 // Windows has no click shape, so toggle click-through as the cursor comes and goes.
 void platformSetClickArea(int x, int y, int radius) {
     POINT cursor;
