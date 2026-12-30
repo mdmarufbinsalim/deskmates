@@ -8,6 +8,8 @@
 std::filesystem::path settingsFolder();
 
 bool addToAppMenu(const std::filesystem::path &program);
+// An update can bring a new icon. False if the app menu still has an older one.
+bool menuIconIsCurrent();
 
 bool startsAtLogin();
 bool setStartAtLogin(const std::filesystem::path &program, bool enabled);

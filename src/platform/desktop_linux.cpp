@@ -78,6 +78,13 @@ bool addToAppMenu(const fs::path &program) {
     return writeFile(iconFile(), ICON_PNG, sizeof(ICON_PNG)) && writeEntry(menuEntry(), program);
 }
 
+bool menuIconIsCurrent() {
+    std::ifstream stream(iconFile(), std::ios::binary);
+    if (!stream) return true;  // removed on purpose
+    std::string icon((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
+    return icon == std::string((const char *)ICON_PNG, sizeof(ICON_PNG));
+}
+
 bool startsAtLogin() {
     std::ifstream stream(loginEntry());
     if (!stream) return false;

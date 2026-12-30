@@ -53,7 +53,8 @@ void rememberCharacter(Setup &setup, const std::string &id, const std::vector<st
 }
 
 void addShortcuts(Setup &setup) {
-    if (setup.program.empty() || setup.program == setup.menuProgram) return;
+    if (setup.program.empty()) return;
+    if (setup.program == setup.menuProgram && menuIconIsCurrent()) return;
     if (!addToAppMenu(setup.program)) return;
     if (startsAtLogin()) setStartAtLogin(setup.program, true);
     setup.menuProgram = setup.program;

@@ -65,6 +65,8 @@ fs::path settingsFolder() {
 
 bool addToAppMenu(const fs::path &program) { return createShortcut(menuShortcut(), program); }
 
+bool menuIconIsCurrent() { return true; }  // it is part of the program
+
 bool startsAtLogin() {
     std::error_code ignored;
     return fs::exists(loginShortcut(), ignored);
