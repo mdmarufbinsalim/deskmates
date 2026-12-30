@@ -1,0 +1,17 @@
+# Assets are compiled in, so the program stays a single file.
+function(embed header)
+    set(code "#pragma once\n")
+    foreach(asset ${ARGN})
+        set(path ${CMAKE_SOURCE_DIR}/assets/${asset})
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${path})
+        file(READ ${path} bytes HEX)
+        string(REGEX REPLACE "(..)" "0x\\1," bytes "${bytes}")
+        string(MAKE_C_IDENTIFIER ${asset} name)
+        string(TOUPPER ${name} name)
+        string(APPEND code "static const unsigned char ${name}[] = {${bytes}};\n")
+    endforeach()
+    file(WRITE ${CMAKE_BINARY_DIR}/generated/${header} "${code}")
+endfunction()
+
+embed(fonts.h inter.ttf icons.ttf)
+embed(icon.h icon.png)

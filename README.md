@@ -7,8 +7,9 @@ There are four to choose from: a fox, a cat, a dog and a girl.
 
 ## Install
 
-Every download is a single program with nothing else to set up. All versions are
-on the [releases page](https://github.com/mdmarufbinsalim/deskmates/releases).
+Every download is a single program with nothing else to set up. When it first
+starts, it adds itself to your app menu, so you only need the terminal once, if at
+all. All versions are on the [releases page](https://github.com/mdmarufbinsalim/deskmates/releases).
 
 ### Linux
 
@@ -18,17 +19,11 @@ such as Ubuntu 22.04, Debian 12 or Fedora 36.
 Paste this into a terminal to install deskmates and start it:
 
 ```sh
-mkdir -p ~/.local/bin && curl -fL -o ~/.local/bin/deskmates https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-linux-$(uname -m | sed s/aarch64/arm64/) && chmod +x ~/.local/bin/deskmates && ~/.local/bin/deskmates fox
+mkdir -p ~/.local/bin && curl -fL -o ~/.local/bin/deskmates https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-linux-$(uname -m | sed s/aarch64/arm64/) && chmod +x ~/.local/bin/deskmates && (setsid ~/.local/bin/deskmates >/dev/null 2>&1 &)
 ```
 
 It picks the right version for Intel, AMD and 64-bit ARM computers. To start it
-again later:
-
-```sh
-~/.local/bin/deskmates fox    # or cat, dog, girl
-```
-
-If `~/.local/bin` is in your `PATH`, `deskmates` is enough.
+again later, open **deskmates** from your app menu.
 
 ### Windows
 
@@ -37,18 +32,14 @@ Needs 64-bit Windows 10 or 11.
 Paste this into **PowerShell** to install deskmates and start it:
 
 ```powershell
-$d="$env:LOCALAPPDATA\deskmates"; mkdir $d -Force >$null; curl.exe -fLo "$d\deskmates.exe" https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe; & "$d\deskmates.exe" fox
+$d="$env:LOCALAPPDATA\deskmates"; mkdir $d -Force >$null; curl.exe -fLo "$d\deskmates.exe" https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe; & "$d\deskmates.exe"
 ```
 
-To start it again later:
-
-```powershell
-& "$env:LOCALAPPDATA\deskmates\deskmates.exe" fox    # or cat, dog, girl
-```
+To start it again later, open **deskmates** from the Start menu.
 
 You can also download
 [deskmates-windows-x86_64.exe](https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe)
-in your browser and double-click it. The program isn't signed, so Windows may
+in your browser, move it to where you want to keep it, and double-click it. The program isn't signed, so Windows may
 show a warning: choose **More info**, then **Run anyway**. Don't put it in
 `Program Files`, where it can't update itself.
 
@@ -59,20 +50,28 @@ Virtual machines and remote desktops often have no graphics driver with OpenGL
 [Mesa](https://mesa3d.org)) and restarts with it. This uses more of the
 processor.
 
+### Start at login
+
+Right-click the character and click the switch next to Quit. Click it again to
+turn it off.
+
 ### Uninstall
 
-These quit deskmates and remove everything it installed.
+Right-click the character and click the bin twice. This quits deskmates and removes
+the program, its settings and its shortcuts.
+
+These commands do the same if deskmates doesn't start.
 
 Linux:
 
 ```sh
-pkill -x deskmates; rm -f ~/.local/bin/deskmates ~/.local/bin/deskmates.old
+pkill -x deskmates; rm -rf ~/.local/bin/deskmates ~/.local/bin/deskmates.old ~/.config/deskmates ~/.config/autostart/deskmates.desktop ~/.local/share/applications/deskmates.desktop ~/.local/share/icons/hicolor/256x256/apps/deskmates.png
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-Stop-Process -Name deskmates -Force -ErrorAction SilentlyContinue; Start-Sleep 1; Remove-Item "$env:LOCALAPPDATA\deskmates" -Recurse -Force
+Stop-Process -Name deskmates -Force -ErrorAction SilentlyContinue; Start-Sleep 1; Remove-Item "$env:LOCALAPPDATA\deskmates","$([Environment]::GetFolderPath('Programs'))\deskmates.lnk","$([Environment]::GetFolderPath('Startup'))\deskmates.lnk" -Recurse -Force -ErrorAction SilentlyContinue
 ```
 
 If you put the program somewhere else, delete it there too.
@@ -88,8 +87,11 @@ version, then restarts. On Linux this needs `curl`.
 | Input | Result |
 |---|---|
 | Click | The character hops |
-| Right-click | Opens the menu: pick an action, switch character, update or quit |
+| Right-click | Opens the menu: pick an action, switch character, start at login, update, uninstall or quit |
 | Right-click again, or click outside the buttons | Closes the menu |
+
+deskmates starts with the character you used last. To pick another from a terminal,
+add its name, such as `deskmates cat`.
 
 Clicks that miss the character go through to the window underneath. This works
 on Linux and Windows only.
@@ -115,7 +117,8 @@ cmake --build build --config Release
 build\Release\deskmates.exe
 ```
 
-Your own builds don't update themselves.
+Your own builds don't update themselves, add themselves to the app menu or
+remember the character.
 
 ## Releases
 
@@ -151,8 +154,9 @@ It then shows up in the menu and works with `make run CHARACTER=<name>`.
 | `buddy` | What a character does on the desktop, and how it is drawn |
 | `menu` | The circular menu |
 | `graphics` | Voxel meshes and smooth canvases |
+| `setup` | Settings, shortcuts and uninstalling |
 | `update` | Finding and installing new versions |
-| `platform` | Windows, processes and downloads for each operating system |
+| `platform` | Windows, shortcuts, processes and downloads for each operating system |
 
 ## Licences of included work
 

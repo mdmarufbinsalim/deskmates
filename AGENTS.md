@@ -30,6 +30,10 @@ app.
   added to it: subset `lucide.ttf` from the `lucide-static` npm package with
   `pyftsubset --no-hinting --recalc-bounds --drop-tables+=GSUB,GPOS,GDEF`,
   listing the old and new codepoints.
+- `assets/icon.png` (Linux) and `assets/icon.ico` (Windows) are the same picture.
+- Only release builds set themselves up on the computer. To try that locally, add
+  `-DDESKMATES_VERSION=99.0.0` to the first `cmake` command. Uninstalling from the
+  menu then deletes that build.
 - Windows without OpenGL 3.3 uses Mesa, packed by `cmake/software_renderer.cmake`
   and loaded by `src/platform/graphics_windows.cpp`. Set the environment variable
   `DESKMATES_SOFTWARE_RENDERER=1` on Windows to force it.

@@ -3,6 +3,7 @@
 #include "characters/roster.h"
 #include "graphics/canvas.h"
 #include "menu/menu.h"
+#include "platform/desktop.h"
 #include "platform/platform.h"
 #include "platform/process.h"
 #include "raylib.h"
@@ -22,8 +23,11 @@ struct App {
     Menu menu;
     RenderTexture2D buddyCanvas, menuCanvas;
     Updater updater;
+    Setup setup;
     bool running;
-    bool restart;  // into the new version, after quitting
+    // After quitting:
+    bool restart;  // into the new version
+    bool uninstall;
 };
 
 static bool openWindow() {
@@ -36,7 +40,7 @@ static bool openWindow() {
     return true;
 }
 
-static App loadApp(int character) {
+static App loadApp(int character, const Setup &setup) {
     App app = {};
     app.buddyCanvas = loadCanvas(VIEW_SIZE);
     app.menuCanvas = loadCanvas(WINDOW_SIZE);
@@ -45,6 +49,11 @@ static App loadApp(int character) {
     app.character = character;
     app.buddy = createBuddy(CHARACTERS[character]);
     app.updater = startUpdater();
+    app.setup = setup;
+    addShortcuts(app.setup);
+    rememberCharacter(app.setup, CHARACTERS[character].name);
+    app.menu.canSetUp = !app.setup.program.empty();
+    app.menu.startsAtLogin = startsAtLogin();
     app.running = true;
     return app;
 }
@@ -76,10 +85,20 @@ static void applyChoice(App &app, const MenuChoice &choice) {
         case MenuChoice::Close: break;
         case MenuChoice::Quit: app.running = false; break;
         case MenuChoice::Update: downloadUpdate(app.updater); break;
+        case MenuChoice::StartAtLogin:
+            setStartAtLogin(app.setup.program, !app.menu.startsAtLogin);
+            app.menu.startsAtLogin = startsAtLogin();
+            openMenu(app.menu, app.character);
+            break;
+        case MenuChoice::Uninstall:
+            app.uninstall = true;
+            app.running = false;
+            break;
         case MenuChoice::Perform: startAction(app.buddy, choice.action); break;
         case MenuChoice::Switch:
             app.character = choice.character;
             app.buddy.character = &CHARACTERS[choice.character];
+            rememberCharacter(app.setup, CHARACTERS[choice.character].name);
             startAction(app.buddy, Action::Hop);
             break;
     }
@@ -148,13 +167,13 @@ static void draw(const App &app) {
     EndDrawing();
 }
 
-int runApp(int character) {
+int runApp(int character, Setup setup) {
     if (!openWindow()) {
         TraceLog(LOG_ERROR, "Could not create the window");
         return 1;
     }
 
-    App app = loadApp(character);
+    App app = loadApp(character, setup);
     while (app.running && !WindowShouldClose()) {
         update(app, fminf(GetFrameTime(), 0.1f));
         placeWindow(app);
@@ -164,6 +183,10 @@ int runApp(int character) {
     }
     unloadApp(app);
     CloseWindow();
+    if (app.uninstall) {
+        uninstall(app.setup);
+        return 0;
+    }
     if (app.restart) {
         switchToProgram(app.updater->program, CHARACTERS[app.character].name);
         return 1;

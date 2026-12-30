@@ -10,7 +10,7 @@
 const float MENU_RADIUS = 212;
 
 struct MenuChoice {
-    enum Type { None, Close, Quit, Update, Perform, Switch } type;
+    enum Type { None, Close, Quit, Update, StartAtLogin, Uninstall, Perform, Switch } type;
     Action action;
     int character;
 };
@@ -21,6 +21,7 @@ struct MenuButton {
     int icon;
     float angle, distance, radius;
     float hover;
+    bool confirming;  // the next click on it counts
 };
 
 struct Menu {
@@ -29,6 +30,8 @@ struct Menu {
     std::vector<MenuButton> buttons;
     int character;
     std::string updateLabel;  // shows an update button unless empty
+    bool canSetUp;  // shows the buttons for starting at login and uninstalling
+    bool startsAtLogin;
     bool open;
     float progress;  // 0 closed, 1 open
     float awayTime;

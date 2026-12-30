@@ -1,0 +1,21 @@
+#pragma once
+
+#include <filesystem>
+#include <string>
+
+// What deskmates keeps on the computer. Development builds keep nothing.
+struct Setup {
+    std::filesystem::path program;  // empty when there is nothing to set up
+    std::filesystem::path menuProgram;  // the one the app menu entry was made for
+    std::string character;  // the last one used, empty at first
+};
+
+Setup loadSetup();
+void rememberCharacter(Setup &setup, const std::string &name);
+
+// Adds the program to the app menu, unless that was done before. Does it again
+// when the program has moved, but not when the user removed the entry.
+void addShortcuts(Setup &setup);
+
+// Removes everything, including the program. Quit right after.
+void uninstall(const Setup &setup);

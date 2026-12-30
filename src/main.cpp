@@ -2,6 +2,7 @@
 #include "characters/roster.h"
 #include "platform/graphics.h"
 #include "raylib.h"
+#include "setup/setup.h"
 #include "version.h"
 
 #include <cstdio>
@@ -17,12 +18,14 @@ int main(int argc, char **argv) {
     if (option == "--check-version")
         return argc > 2 && std::string(argv[2]) == DESKMATES_VERSION ? 0 : 1;
 
-    int character = argc > 1 ? findCharacter(argv[1]) : 0;
+    Setup setup = loadSetup();
+    int character = findCharacter(argc > 1 ? argv[1] : setup.character);
+    if (character < 0 && argc <= 1) character = 0;
     if (character < 0) {
         TraceLog(LOG_ERROR, "Unknown character '%s'. Choose from: %s", argv[1],
                  characterNames().c_str());
         return 1;
     }
     if (!prepareGraphics(CHARACTERS[character].name)) return 1;
-    return runApp(character);
+    return runApp(character, setup);
 }

@@ -58,7 +58,8 @@ static void drawButton(const Menu &menu, const MenuButton &button, float appear)
 
     bool isPortrait = button.choice.type == MenuChoice::Switch;
     Color accent = CHARACTERS[isPortrait ? button.choice.character : menu.character].accent;
-    if (button.choice.type == MenuChoice::Quit) accent = DANGER;
+    if (button.choice.type == MenuChoice::Quit || button.choice.type == MenuChoice::Uninstall)
+        accent = DANGER;
 
     drawDisc(centre, radius + 5 * button.hover, Fade(accent, 0.22f * button.hover * appear));
     if (isPortrait) {
@@ -109,7 +110,8 @@ void drawMenu(const Menu &menu) {
     float dockHalf = DOCK_STEP * (CHARACTERS.size() - 1) / 2.0f;
     drawDock(DOCK_INNER * grow, DOCK_OUTER * grow, -90 - dockHalf, -90 + dockHalf, glass, fade);
     for (const MenuButton &button : menu.buttons) {
-        if (button.choice.type != MenuChoice::Quit && button.choice.type != MenuChoice::Update) continue;
+        if (button.choice.type == MenuChoice::Switch || button.choice.type == MenuChoice::Perform)
+            continue;
         Vector2 centre = onCircle(button.angle, button.distance * grow);
         drawDisc(centre, 25, glass);
         drawOutline(centre, 25, 1, edge);
