@@ -92,6 +92,7 @@ static void unloadApp(App &app) {
     unloadMud(app.buddy.mud);
     unloadScratchPost(app.buddy.scratchPost);
     unloadBall(app.buddy.ball);
+    unloadSnores(app.buddy.snores);
     unloadMenu(app.menu);
     closeLibrary(app.library);
     UnloadRenderTexture(app.windowCanvas);
@@ -211,7 +212,7 @@ static void update(App &app, float dt) {
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && app.drag.state == Drag::None) toggleMenu(app);
 
     app.buddy.held = app.menu.open;
-    updateBuddy(app.buddy, dt);
+    updateBuddy(app.buddy, *app.model, dt);
     updateModels(app);
 }
 

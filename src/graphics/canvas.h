@@ -7,6 +7,9 @@ const int SMOOTHING = 2;
 
 RenderTexture2D loadCanvas(int size);
 float canvasSize(RenderTexture2D canvas);
+// Keeps the alpha correct when drawing something see-through onto a transparent
+// canvas. Ends with EndBlendMode.
+void beginCanvasBlend();
 void drawCanvas(RenderTexture2D canvas, Vector2 centre);
 
 // `area` is where the canvas goes before it turns around `pivot`.

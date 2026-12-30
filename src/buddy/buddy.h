@@ -3,6 +3,7 @@
 #include "buddy/ball.h"
 #include "buddy/mud.h"
 #include "buddy/scratch_post.h"
+#include "buddy/snores.h"
 #include "characters/character.h"
 #include "raylib.h"
 
@@ -23,6 +24,7 @@ struct Buddy {
     Mud mud;
     ScratchPost scratchPost;
     Ball ball;
+    Snores snores;
     Vector2 fetchStart;  // where to bring the ball back to
     bool held;  // stays at holdSpot while the menu is open
     Vector2 holdSpot;  // also follows the cursor while carried
@@ -36,7 +38,7 @@ Buddy createBuddy(const Character &character);
 void startAction(Buddy &buddy, Action action);
 // The yaw for moving in a direction on the screen.
 float facing(Vector2 direction);
-void updateBuddy(Buddy &buddy, float dt);
+void updateBuddy(Buddy &buddy, const CharacterModel &model, float dt);
 
 // Until it is dropped, the buddy stays exactly at holdSpot.
 void pickUp(Buddy &buddy);

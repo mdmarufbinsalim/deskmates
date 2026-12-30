@@ -1,4 +1,5 @@
 #include "graphics/canvas.h"
+#include "rlgl.h"
 
 RenderTexture2D loadCanvas(int size) {
     RenderTexture2D canvas = LoadRenderTexture(size * SMOOTHING, size * SMOOTHING);
@@ -8,6 +9,12 @@ RenderTexture2D loadCanvas(int size) {
 
 float canvasSize(RenderTexture2D canvas) {
     return (float)canvas.texture.width / SMOOTHING;
+}
+
+void beginCanvasBlend() {
+    rlSetBlendFactorsSeparate(RL_SRC_ALPHA, RL_ONE_MINUS_SRC_ALPHA, RL_ONE,
+                              RL_ONE_MINUS_SRC_ALPHA, RL_FUNC_ADD, RL_FUNC_ADD);
+    BeginBlendMode(BLEND_CUSTOM_SEPARATE);
 }
 
 void drawCanvas(RenderTexture2D canvas, Vector2 centre) {

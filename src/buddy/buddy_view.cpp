@@ -7,17 +7,6 @@ static bool eyesClosed(const Buddy &buddy) {
     return fmodf(buddy.actionTime, 3.0f) > 2.85f;
 }
 
-static void drawSnores(const Buddy &buddy) {
-    for (int i = 0; i < 3; i++) {
-        float age = fmodf(buddy.actionTime * 0.4f + i / 3.0f, 1.0f);
-        int size = 10 + (int)(age * 3) * 5;
-        int x = VIEW_SIZE / 2 + (int)(buddy.yaw < 0 ? -30 - age * 25 : 30 + age * 25);
-        int y = 90 - (int)(age * 60);
-        DrawText("z", x + 1, y + 1, size, BLACK);
-        DrawText("z", x, y, size, WHITE);
-    }
-}
-
 void drawBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D canvas) {
     // A larger canvas shows more around the buddy, at the same scale.
     float size = canvasSize(canvas);
@@ -25,6 +14,11 @@ void drawBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D 
     camera.fovy *= size / VIEW_SIZE;
     BeginTextureMode(canvas);
     ClearBackground(BLANK);
+    // Behind the character, which may stand up into them.
+    float middle = size / 2;
+    BeginMode2D({{0, 0}, {-middle, -middle}, 0, (float)SMOOTHING});
+    drawSnores(buddy.snores);
+    EndMode2D();
     BeginMode3D(camera);
     drawCharacter(model, buddy.pose, buddy.yaw, eyesClosed(buddy));
     drawMud(buddy.mud);
@@ -32,12 +26,6 @@ void drawBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D 
     drawBall(buddy.ball, groundOffset(Vector2Subtract(buddy.ball.spot, buddy.position)),
              mouthPoint(model, buddy.pose, buddy.yaw));
     EndMode3D();
-    if (buddy.action == Action::Sleep) {
-        float edge = (size - VIEW_SIZE) / 2;
-        BeginMode2D({{0, 0}, {-edge, -edge}, 0, (float)SMOOTHING});
-        drawSnores(buddy);
-        EndMode2D();
-    }
     EndTextureMode();
 }
 

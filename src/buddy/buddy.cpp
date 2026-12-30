@@ -44,6 +44,7 @@ Buddy createBuddy(const Character &character) {
     buddy.mud = loadMud();
     buddy.scratchPost = loadScratchPost();
     buddy.ball = loadBall();
+    buddy.snores = loadSnores();
     startAction(buddy, Action::Idle);
     return buddy;
 }
@@ -158,7 +159,7 @@ static void updatePose(Buddy &buddy, float dt) {
     buddy.pose = blend(buddy.pose, goal, fminf(BLEND_SPEED * dt, 1));
 }
 
-void updateBuddy(Buddy &buddy, float dt) {
+void updateBuddy(Buddy &buddy, const CharacterModel &model, float dt) {
     Vector2 before = buddy.position;
     buddy.actionTime += dt;
 
@@ -191,6 +192,8 @@ void updateBuddy(Buddy &buddy, float dt) {
                 buddy.character->scratchTop);
     updateScratchPost(buddy.scratchPost, scratching, dt);
     updateFetch(buddy, dt);
+    updateSnores(buddy.snores, buddy.action == Action::Sleep,
+                 screenOffset(headTop(model, buddy.pose, buddy.yaw)), buddy.restYaw < 0 ? -1.0f : 1.0f, dt);
     // Mud lives in the buddy's window, so move it back as the window moves on.
     updateMud(buddy.mud, groundOffset(Vector2Subtract(before, buddy.position)), dt);
 }

@@ -27,6 +27,7 @@ struct CharacterModel {
     Rig rig;
     Material material;
     Mesh body, head, headEyesClosed, tail, frontLimb, backLimb;
+    Vector3 headTop;  // from the joint of the head
 };
 
 CharacterModel loadCharacter(CharacterShape shape);
@@ -35,4 +36,5 @@ void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, boo
 
 // The back of the neck, where the character is picked up.
 Vector3 gripPoint(const CharacterModel &model, const Pose &pose, float yaw);
+Vector3 headTop(const CharacterModel &model, const Pose &pose, float yaw);
 Vector3 mouthPoint(const CharacterModel &model, const Pose &pose, float yaw);

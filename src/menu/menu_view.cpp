@@ -3,7 +3,6 @@
 #include "graphics/canvas.h"
 #include "menu/layout.h"
 #include "menu/preview.h"
-#include "rlgl.h"
 
 const Color GLASS = {22, 23, 32, 232};
 const Color EDGE = {255, 255, 255, 34};
@@ -159,10 +158,7 @@ void drawMenu(const Menu &menu) {
     float fade = Clamp(progress * 2, 0, 1);
     float grow = Lerp(0.85f, 1, 1 - powf(1 - progress, 3));
 
-    // Keeps the alpha correct when drawing onto a transparent canvas.
-    rlSetBlendFactorsSeparate(RL_SRC_ALPHA, RL_ONE_MINUS_SRC_ALPHA, RL_ONE,
-                              RL_ONE_MINUS_SRC_ALPHA, RL_FUNC_ADD, RL_FUNC_ADD);
-    BeginBlendMode(BLEND_CUSTOM_SEPARATE);
+    beginCanvasBlend();
 
     if (menu.page == MenuPage::Actions)
         drawActionPage(menu, fade, grow);

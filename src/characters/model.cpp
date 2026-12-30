@@ -4,11 +4,29 @@
 
 #include <initializer_list>
 
+// Above the middle of the upper half, so that a long muzzle doesn't matter.
+static Vector3 findTop(const MeshData &head) {
+    const std::vector<float> &values = head.vertices;
+    float top = values[1], bottom = top, depth = 0;
+    for (size_t i = 1; i < values.size(); i += 3) {
+        top = fmaxf(top, values[i]);
+        bottom = fminf(bottom, values[i]);
+    }
+    int count = 0;
+    for (size_t i = 0; i < values.size(); i += 3) {
+        if (values[i + 1] < (top + bottom) / 2) continue;
+        depth += values[i + 2];
+        count++;
+    }
+    return {0, top, depth / count};
+}
+
 CharacterModel loadCharacter(CharacterShape shape) {
+    Vector3 top = findTop(shape.head);
     bool smooth = shape.surface == Surface::Smooth;
     return {shape.rig, smooth ? loadSmoothMaterial() : loadVoxelMaterial(), shape.body.upload(),
             shape.head.upload(), shape.headEyesClosed.upload(), shape.tail.upload(),
-            shape.frontLimb.upload(), shape.backLimb.upload()};
+            shape.frontLimb.upload(), shape.backLimb.upload(), top};
 }
 
 void unloadCharacter(CharacterModel &model) {
@@ -60,6 +78,10 @@ static Matrix headJoint(const Rig &rig, const Pose &pose, Matrix body) {
     Matrix level = joint(neck, -pose.bodyPitch * pose.headLevel, 0, body);
     float yaw = pose.headYaw + bendAngle(spineBend(rig, pose), rig.head);
     return MatrixMultiply(MatrixRotateZ(pose.headTilt), joint({}, pose.headPitch, yaw, level));
+}
+
+Vector3 headTop(const CharacterModel &model, const Pose &pose, float yaw) {
+    return Vector3Transform(model.headTop, headJoint(model.rig, pose, bodyJoint(model.rig, pose, yaw)));
 }
 
 Vector3 mouthPoint(const CharacterModel &model, const Pose &pose, float yaw) {
