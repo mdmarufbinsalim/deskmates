@@ -46,7 +46,13 @@ static Pose chaseTail(float time, float stride) {
 Pose animateFeline(Action action, float time, float stride, const TailStyle &tail) {
     if (action == Action::Sleep) return curlUp(time);
     if (action == Action::ChaseTail) return chaseTail(time, stride);
-    return animateQuadruped(action, time, stride, tail);
+    Pose pose = animateQuadruped(action, time, stride, tail);
+    // The supple neck takes a smaller head all the way to the ground.
+    if (action == Action::FetchPick || (action == Action::FetchDrop && time < BALL_DROP_TIME)) {
+        pose.headDrop = 1.6f;
+        pose.headPitch = 0.55f;
+    }
+    return pose;
 }
 
 Pose animateCurious(Action action, float time, float stride, const TailStyle &tail) {

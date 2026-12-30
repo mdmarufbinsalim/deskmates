@@ -10,6 +10,7 @@ Character pixelDog();
 CharacterType dog() {
     return {"Dog",
             {Action::Walk, Action::Walk, Action::Run, Action::Run, Action::Idle, Action::Sit,
-             Action::Dig, Action::Dig, Action::ChaseTail, Action::ChaseTail, Action::Sleep},
+             Action::Dig, Action::Dig, Action::ChaseTail, Action::ChaseTail, Action::Fetch, Action::Fetch,
+             Action::Sleep},
             {goldenRetriever(), germanShepherd(), doberman(), husky(), samoyed(), pixelDog()}};
 }

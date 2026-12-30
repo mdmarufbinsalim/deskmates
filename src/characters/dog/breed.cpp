@@ -194,7 +194,8 @@ MeshData hangingTail(float thickness, float fur, Color (*paint)(Vector3)) {
 CharacterShape dogShape(const DogBreed &breed) {
     Rig rig = {4, breed.scale, {0, 5.0f - NECK, 4.6f}, {0, 2.9f, -4.7f},
                {{1.35f, 0.8f, 2.7f}, {-1.35f, 0.8f, 2.7f},
-                {1.4f, 0.8f, -3.3f}, {-1.4f, 0.8f, -3.3f}}, 4 + breed.earHeight * 0.4f};
+                {1.4f, 0.8f, -3.3f}, {-1.4f, 0.8f, -3.3f}}, 4 + breed.earHeight * 0.4f,
+               {0, 0.1f + NECK, MUZZLE + 2.6f * breed.muzzle}};
     return {rig, Surface::Smooth, buildBody(breed), buildHead(breed, false), buildHead(breed, true),
             breed.tail(), buildLeg(breed, 0.95f, 0), buildLeg(breed, 1.15f, 0.45f)};
 }

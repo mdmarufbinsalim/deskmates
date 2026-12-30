@@ -6,6 +6,7 @@
 const int SMOOTHING = 2;
 
 RenderTexture2D loadCanvas(int size);
+float canvasSize(RenderTexture2D canvas);
 void drawCanvas(RenderTexture2D canvas, Vector2 centre);
 
 // `area` is where the canvas goes before it turns around `pivot`.

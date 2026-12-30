@@ -1,5 +1,6 @@
 #pragma once
 
+#include "buddy/ball.h"
 #include "buddy/mud.h"
 #include "buddy/scratch_post.h"
 #include "characters/character.h"
@@ -21,6 +22,8 @@ struct Buddy {
     Pose pose;
     Mud mud;
     ScratchPost scratchPost;
+    Ball ball;
+    Vector2 fetchStart;  // where to bring the ball back to
     bool held;  // stays at holdSpot while the menu is open
     Vector2 holdSpot;  // also follows the cursor while carried
     bool napping;  // sleeps at napSpot until woken
@@ -31,6 +34,8 @@ struct Buddy {
 
 Buddy createBuddy(const Character &character);
 void startAction(Buddy &buddy, Action action);
+// The yaw for moving in a direction on the screen.
+float facing(Vector2 direction);
 void updateBuddy(Buddy &buddy, float dt);
 
 // Until it is dropped, the buddy stays exactly at holdSpot.
@@ -46,4 +51,6 @@ void showBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D 
 
 // Distance in pixels from the buddy's position to a point of its model.
 Vector2 screenOffset(Vector3 point);
+// The way along the ground that covers a distance in pixels.
+Vector3 groundOffset(Vector2 pixels);
 Vector2 gripOffset(const Buddy &buddy, const CharacterModel &model);

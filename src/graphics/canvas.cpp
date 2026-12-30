@@ -6,10 +6,13 @@ RenderTexture2D loadCanvas(int size) {
     return canvas;
 }
 
+float canvasSize(RenderTexture2D canvas) {
+    return (float)canvas.texture.width / SMOOTHING;
+}
+
 void drawCanvas(RenderTexture2D canvas, Vector2 centre) {
-    float width = (float)canvas.texture.width / SMOOTHING;
-    float height = (float)canvas.texture.height / SMOOTHING;
-    drawCanvasTurned(canvas, {centre.x - width / 2, centre.y - height / 2, width, height}, centre, 0);
+    float size = canvasSize(canvas);
+    drawCanvasTurned(canvas, {centre.x - size / 2, centre.y - size / 2, size, size}, centre, 0);
 }
 
 void drawCanvasTurned(RenderTexture2D canvas, Rectangle area, Vector2 pivot, float degrees) {

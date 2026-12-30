@@ -39,7 +39,9 @@ static CharacterShape buildShape() {
     leg.box(-1, -4, -1, 2, 5, 2, FUR);
     leg.box(-1, -4, -1, 2, 1, 2, LIGHT);
 
-    return {QUADRUPED_RIG, Surface::Voxels, body.build(), buildHead(false), buildHead(true),
+    Rig rig = QUADRUPED_RIG;
+    rig.mouth = {0, 0.2f, 8.8f};
+    return {rig, Surface::Voxels, body.build(), buildHead(false), buildHead(true),
             tail.build(), leg.build(), leg.build()};
 }
 

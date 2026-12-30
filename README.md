@@ -14,7 +14,7 @@ There are four types to choose from, some of them in more than one variant:
 | Girl | | Sakura |
 
 All variants of a type can do the same things. The cats have a scratching post, and
-the dogs dig and chase their tails.
+the dogs dig, chase their tails and fetch a ball.
 
 ## Install
 

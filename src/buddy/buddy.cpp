@@ -1,4 +1,5 @@
 #include "buddy/buddy.h"
+#include "buddy/fetch.h"
 #include "raymath.h"
 
 const float TURN_SPEED = 8.0f;
@@ -6,6 +7,7 @@ const float BLEND_SPEED = 14.0f;
 const float POUNCE_SPEED = 280.0f;
 const float SPIN_SPEED = 7.0f;
 const float SPIN_STRIDE_SPEED = 14.0f;
+const float CARRY_SPEED = 0.7f;  // of running
 const float HOLD_SPEED = 10.0f;
 const float DIG_DELAY = 0.3f;  // lets the paws reach the ground first
 const float SWING_PER_SPEED = 0.0007f;  // radians for each pixel per second
@@ -30,6 +32,7 @@ void startAction(Buddy &buddy, Action action) {
     buddy.action = action;
     buddy.actionTime = 0;
     buddy.actionLength = randomLength(actionInfo(action));
+    if (action == Action::Fetch) startFetch(buddy);
 }
 
 Buddy createBuddy(const Character &character) {
@@ -40,6 +43,7 @@ Buddy createBuddy(const Character &character) {
     buddy.restYaw = 0.6f;
     buddy.mud = loadMud();
     buddy.scratchPost = loadScratchPost();
+    buddy.ball = loadBall();
     startAction(buddy, Action::Idle);
     return buddy;
 }
@@ -76,6 +80,7 @@ static void startNextAction(Buddy &buddy) {
         startAction(buddy, Action::Idle);
         return;
     }
+    if (continueFetch(buddy)) return;
 
     const std::vector<Action> &habits = buddy.character->habits;
     Action next;
@@ -87,30 +92,30 @@ static void startNextAction(Buddy &buddy) {
 static float currentSpeed(const Buddy &buddy) {
     switch (buddy.action) {
         case Action::Walk: return buddy.character->walkSpeed;
-        case Action::Run: return buddy.character->runSpeed;
+        case Action::Run:
+        case Action::FetchChase: return buddy.character->runSpeed;
+        case Action::FetchCarry: return buddy.character->runSpeed * CARRY_SPEED;
         case Action::Pounce: return buddy.actionTime > POUNCE_CROUCH_TIME ? POUNCE_SPEED : 0;
         default: return 0;
     }
 }
 
-// Mud lives in the buddy's window, so move it back as the window moves on.
-static Vector3 groundShift(Vector2 moved) {
-    float voxelsPerPixel = CAMERA.fovy / VIEW_SIZE;
-    Vector3 view = Vector3Normalize(Vector3Subtract(CAMERA.position, CAMERA.target));
-    return {-moved.x * voxelsPerPixel, 0, -moved.y * voxelsPerPixel / view.y};
+float facing(Vector2 direction) {
+    // The offset keeps the face partly visible when moving sideways.
+    direction = Vector2Normalize(direction);
+    return atan2f(direction.x, direction.y + 0.35f);
 }
 
 // Returns the direction to face.
 static float moveToTarget(Buddy &buddy, float dt) {
-    // The offset keeps the face partly visible when moving sideways.
-    Vector2 direction = Vector2Normalize(Vector2Subtract(buddy.target, buddy.position));
+    Vector2 direction = Vector2Subtract(buddy.target, buddy.position);
     buddy.restYaw = direction.x < 0 ? -0.6f : 0.6f;
 
     float distance = currentSpeed(buddy) * dt;
-    float stridePerPixel = buddy.action == Action::Run ? 0.045f : 0.09f;
+    float stridePerPixel = buddy.action == Action::Walk ? 0.09f : 0.045f;
     buddy.position = Vector2MoveTowards(buddy.position, buddy.target, distance);
     buddy.stride = fmodf(buddy.stride + distance * stridePerPixel, 2 * PI);
-    return atan2f(direction.x, direction.y + 0.35f);
+    return facing(direction);
 }
 
 static void turn(Buddy &buddy, float targetYaw, float dt) {
@@ -157,8 +162,11 @@ void updateBuddy(Buddy &buddy, float dt) {
     Vector2 before = buddy.position;
     buddy.actionTime += dt;
 
+    if (buddy.held && isFetching(buddy)) startAction(buddy, Action::Idle);
     const ActionInfo &info = actionInfo(buddy.action);
-    float targetYaw = info.has(MOVES_TO_TARGET) ? moveToTarget(buddy, dt) : buddy.restYaw;
+    float targetYaw = info.has(MOVES_TO_TARGET) ? moveToTarget(buddy, dt)
+                      : info.has(KEEPS_FACING)  ? buddy.yaw
+                                                : buddy.restYaw;
     if (buddy.action == Action::Dangle)
         buddy.position = buddy.holdSpot;
     else if (buddy.held)
@@ -182,5 +190,7 @@ void updateBuddy(Buddy &buddy, float dt) {
         scratch(buddy.scratchPost, buddy.actionTime, buddy.restYaw < 0 ? -1.0f : 1.0f,
                 buddy.character->scratchTop);
     updateScratchPost(buddy.scratchPost, scratching, dt);
-    updateMud(buddy.mud, groundShift(Vector2Subtract(buddy.position, before)), dt);
+    updateFetch(buddy, dt);
+    // Mud lives in the buddy's window, so move it back as the window moves on.
+    updateMud(buddy.mud, groundOffset(Vector2Subtract(before, buddy.position)), dt);
 }

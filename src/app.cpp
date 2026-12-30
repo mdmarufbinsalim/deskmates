@@ -38,7 +38,8 @@ struct App {
     Buddy buddy;
     Menu menu;
     Drag drag;
-    RenderTexture2D buddyCanvas, menuCanvas;
+    RenderTexture2D buddyCanvas;
+    RenderTexture2D windowCanvas;  // for the menu, or a buddy whose ball flies ahead
     Updater updater;
     Setup setup;
     bool running;
@@ -69,7 +70,7 @@ static void useCharacter(App &app, int character) {
 static App loadApp(int character, const Setup &setup) {
     App app = {};
     app.buddyCanvas = loadCanvas(VIEW_SIZE);
-    app.menuCanvas = loadCanvas(WINDOW_SIZE);
+    app.windowCanvas = loadCanvas(WINDOW_SIZE);
     app.library = openLibrary();
     app.menu = loadMenu();
     app.buddy = createBuddy(CHARACTERS[character]);
@@ -90,9 +91,10 @@ static App loadApp(int character, const Setup &setup) {
 static void unloadApp(App &app) {
     unloadMud(app.buddy.mud);
     unloadScratchPost(app.buddy.scratchPost);
+    unloadBall(app.buddy.ball);
     unloadMenu(app.menu);
     closeLibrary(app.library);
-    UnloadRenderTexture(app.menuCanvas);
+    UnloadRenderTexture(app.windowCanvas);
     UnloadRenderTexture(app.buddyCanvas);
 }
 
@@ -233,12 +235,14 @@ static void placeWindow(const App &app) {
 static void draw(const App &app) {
     const Menu &menu = app.menu;
     bool menuVisible = menu.progress > 0, choosing = isChoosing(menu);
+    const RenderTexture2D &buddyCanvas =
+        app.buddy.ball.shown > 0 && !menuVisible ? app.windowCanvas : app.buddyCanvas;
     if (app.preview)
         drawPreview(CHARACTERS[menu.browsed], *app.preview, menu.browseTime, app.buddyCanvas);
     else if (!choosing)
-        drawBuddy(app.buddy, *app.model, app.buddyCanvas);
+        drawBuddy(app.buddy, *app.model, buddyCanvas);
     if (menuVisible) {
-        BeginTextureMode(app.menuCanvas);
+        BeginTextureMode(app.windowCanvas);
         ClearBackground(BLANK);
         BeginMode2D({Vector2Scale(WINDOW_CENTRE, SMOOTHING), {0, 0}, 0, (float)SMOOTHING});
         drawMenu(app.menu);
@@ -249,12 +253,12 @@ static void draw(const App &app) {
     BeginDrawing();
     ClearBackground(BLANK);
     BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
-    if (menuVisible) drawCanvas(app.menuCanvas, WINDOW_CENTRE);
+    if (menuVisible) drawCanvas(app.windowCanvas, WINDOW_CENTRE);
     Vector2 centre = {WINDOW_CENTRE.x, WINDOW_CENTRE.y - MENU_LIFT * app.menu.progress};
     if (app.preview)
         showPreview(app.buddyCanvas, menu.browseTime, WINDOW_CENTRE);
     else if (!choosing)
-        showBuddy(app.buddy, *app.model, app.buddyCanvas, centre);
+        showBuddy(app.buddy, *app.model, buddyCanvas, centre);
     EndBlendMode();
     EndDrawing();
 }

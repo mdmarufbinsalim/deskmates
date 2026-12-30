@@ -11,6 +11,7 @@ struct Rig {
     Vector3 head, tail;
     Vector3 limbs[4];  // same order as Pose::limbs
     float headSize = 6;  // frames the portrait
+    Vector3 mouth = {};  // where it holds a ball, from the joint of the head
 };
 
 enum class Surface { Voxels, Smooth };
@@ -34,3 +35,4 @@ void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, boo
 
 // The back of the neck, where the character is picked up.
 Vector3 gripPoint(const CharacterModel &model, const Pose &pose, float yaw);
+Vector3 mouthPoint(const CharacterModel &model, const Pose &pose, float yaw);

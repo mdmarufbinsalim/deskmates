@@ -185,6 +185,43 @@ static Pose scratch(float time) {
     return pose;
 }
 
+// Down on its elbows with the tail up, ready to play.
+static Pose playBow(float time) {
+    float wag = sinf(time * 15);
+    Pose pose = {};
+    pose.height = -1.1f + fabsf(sinf(time * 7.5f)) * 0.3f;
+    pose.bodyPitch = 0.36f;
+    pose.bodySway = wag * 0.06f;
+    pose.headPitch = -0.2f;
+    pose.tailPitch = 0.8f;
+    pose.tailYaw = wag * 0.6f;
+    setLimbs(pose, -1.4f, -1.4f, -0.35f, -0.35f);
+    return pose;
+}
+
+static Pose reachDown(float time) {
+    Pose pose = {};
+    pose.height = -1.3f;
+    pose.bodyPitch = 0.42f;
+    pose.tailPitch = 0.6f;
+    pose.tailYaw = sinf(time * 15) * 0.5f;
+    setLimbs(pose, -0.95f, -0.75f, -0.4f, -0.4f);
+    return pose;
+}
+
+static Pose carryBall(float time, float stride) {
+    Pose pose = run(stride);
+    pose.height *= 0.7f;
+    pose.headPitch -= 0.12f;
+    pose.tailPitch = 0.7f;
+    pose.tailYaw = sinf(time * 15) * 0.4f;
+    return pose;
+}
+
+static Pose dropBall(float time) {
+    return time < BALL_DROP_TIME ? reachDown(time) : playBow(time);
+}
+
 Pose animateQuadruped(Action action, float time, float stride, const TailStyle &tail) {
     if (action == Action::Scratch) return scratch(time);
     switch (action) {
@@ -197,6 +234,11 @@ Pose animateQuadruped(Action action, float time, float stride, const TailStyle &
         case Action::Stretch: return stretch(time);
         case Action::Groom: return groom(time);
         case Action::Dig: return dig(time);
+        case Action::Fetch: return playBow(time);
+        case Action::FetchChase: return run(stride);
+        case Action::FetchPick: return reachDown(time);
+        case Action::FetchCarry: return carryBall(time, stride);
+        case Action::FetchDrop: return dropBall(time);
         case Action::Dangle: return dangle(time);
         case Action::Drop: return drop(time);
         case Action::ChaseTail: return chaseTail(stride);
