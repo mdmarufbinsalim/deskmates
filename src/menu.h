@@ -1,0 +1,39 @@
+#pragma once
+
+#include "buddy.h"
+
+const float MENU_RADIUS = 212;
+
+struct MenuChoice {
+    enum Type { None, Close, Quit, Perform, Switch } type;
+    Action action;
+    int character;
+};
+
+struct MenuButton {
+    MenuChoice choice;
+    const char *label;
+    int icon;
+    float angle, distance, radius;
+    float hover;
+};
+
+struct Menu {
+    Font text, icons;
+    std::vector<RenderTexture2D> portraits;
+    std::vector<MenuButton> buttons;
+    int character;
+    bool open;
+    float progress;  // 0 closed, 1 open
+    float awayTime;
+};
+
+Menu loadMenu(const std::vector<CharacterModel> &models);
+void unloadMenu(Menu &menu);
+void openMenu(Menu &menu, int character);
+
+// `mouse` is relative to the menu's centre.
+MenuChoice updateMenu(Menu &menu, Vector2 mouse, bool mouseInside, bool clicked, float dt);
+
+// Draws around (0, 0) with premultiplied alpha.
+void drawMenu(const Menu &menu);

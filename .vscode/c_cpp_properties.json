@@ -8,6 +8,7 @@
             "cppStandard": "c++17",
             "includePath": [
                 "${workspaceFolder}/src",
+                "${workspaceFolder}/build/generated",
                 "${workspaceFolder}/build/_deps/raylib-src/include"
             ]
         }
