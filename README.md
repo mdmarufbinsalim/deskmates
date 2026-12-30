@@ -1,7 +1,8 @@
 # deskmates
 
 Small voxel characters that live on your desktop. They walk, nap, dance and dig
-on top of your other windows, and wander across all your monitors.
+on top of your other windows, and wander across all your monitors. Pick one up and
+drop it where you like, and it sleeps there until you wake it.
 
 There are four to choose from: a fox, a cat, a dog and a girl.
 
@@ -9,7 +10,8 @@ There are four to choose from: a fox, a cat, a dog and a girl.
 
 Every download is a single program with nothing else to set up. When it first
 starts, it adds itself to your app menu, so you only need the terminal once, if at
-all. All versions are on the [releases page](https://github.com/mdmarufbinsalim/deskmates/releases).
+all. All versions are on the
+[releases page](https://github.com/mdmarufbinsalim/deskmates/releases).
 
 ### Linux
 
@@ -39,9 +41,9 @@ To start it again later, open **deskmates** from the Start menu.
 
 You can also download
 [deskmates-windows-x86_64.exe](https://github.com/mdmarufbinsalim/deskmates/releases/latest/download/deskmates-windows-x86_64.exe)
-in your browser, move it to where you want to keep it, and double-click it. The program isn't signed, so Windows may
-show a warning: choose **More info**, then **Run anyway**. Don't put it in
-`Program Files`, where it can't update itself.
+in your browser, move it to where you want to keep it, and double-click it. The
+program isn't signed, so Windows may show a warning: choose **More info**, then
+**Run anyway**. Don't put it in `Program Files`, where it can't update itself.
 
 #### Without a graphics card
 
@@ -91,9 +93,9 @@ Quit. It downloads the new version, then restarts. On Linux this needs `curl`.
 | Right-click | Opens the menu: pick an action, switch character, start at login, update, uninstall or quit |
 | Right-click again, or click outside the buttons | Closes the menu |
 
-deskmates starts with the character you used last. To pick another from a terminal,
-add its name, such as `deskmates cat`. Only one runs at a time, so opening it again
-does nothing.
+deskmates starts with the character you used last. Only one runs at a time, so
+opening it again does nothing. When it isn't running, you can also start a certain
+character from a terminal, such as `~/.local/bin/deskmates cat`.
 
 Clicks that miss the character go through to the window underneath. This works
 on Linux and Windows only.
