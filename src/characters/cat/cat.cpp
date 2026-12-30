@@ -1,9 +1,7 @@
 #include "characters/character.h"
 
 Character whiteCat();
-Character whiteAngora();
-Character greyAngora();
-Character orangeAngora();
+Character turkishAngora();
 Character russianBlue();
 Character tabbyCat();
 
@@ -12,5 +10,5 @@ CharacterType cat() {
             {Action::Walk, Action::Walk, Action::Run, Action::Idle, Action::Sit, Action::Groom,
              Action::Groom, Action::Scratch, Action::Scratch, Action::Stretch, Action::Sleep,
              Action::Sleep},
-            {whiteCat(), whiteAngora(), greyAngora(), orangeAngora(), russianBlue(), tabbyCat()}};
+            {whiteCat(), turkishAngora(), russianBlue(), tabbyCat()}};
 }
