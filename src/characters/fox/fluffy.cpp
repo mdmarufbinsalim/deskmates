@@ -196,7 +196,7 @@ static CharacterModel loadModel() {
             buildTail(), buildLeg(0.95f, 0), buildLeg(1.15f, 0.4f)};
 }
 
-Character fox() {
+Character fluffyFox() {
     return {"fox", "Maple", "Fox", {255, 138, 61, 255}, loadModel, animateCurious, 130, 340,
             {0.1f, 6.0f, 0.45f},
             {Action::Walk, Action::Walk, Action::Run, Action::Run, Action::Idle, Action::Sit,

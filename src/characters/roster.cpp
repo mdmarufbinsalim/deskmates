@@ -3,14 +3,34 @@
 #include <algorithm>
 #include <cctype>
 
-// To add a character, define it in its own file and list it here.
-Character fox();
-Character cat();
-Character tabby();
-Character dog();
-Character girl();
+// Each type has a folder, where its own file lists the variants.
+CharacterType fox();
+CharacterType cat();
+CharacterType dog();
+CharacterType girl();
 
-const std::vector<Character> CHARACTERS = {fox(), cat(), tabby(), dog(), girl()};
+const std::vector<CharacterType> TYPES = {fox(), cat(), dog(), girl()};
+
+static std::vector<Character> allVariants() {
+    std::vector<Character> all;
+    for (const CharacterType &type : TYPES)
+        all.insert(all.end(), type.variants.begin(), type.variants.end());
+    return all;
+}
+
+const std::vector<Character> CHARACTERS = allVariants();
+
+int firstOfType(int type) {
+    int first = 0;
+    for (int i = 0; i < type; i++) first += (int)TYPES[i].variants.size();
+    return first;
+}
+
+int typeOf(int character) {
+    int type = 0;
+    while (character >= firstOfType(type + 1)) type++;
+    return type;
+}
 
 static std::string lowercase(std::string text) {
     std::transform(text.begin(), text.end(), text.begin(),

@@ -101,8 +101,7 @@ static void drawButton(const Menu &menu, const MenuButton &button, float appear)
     }
     drawDisc(centre, radius + 5 * button.hover, Fade(accent, 0.22f * button.hover * appear));
     if (!button.icon) {
-        bool marked = button.choice.character == menu.browsed;
-        drawPortrait(menu, button.choice.character, centre, radius, button.hover, marked, appear);
+        drawPortrait(menu, button.choice.character, centre, radius, button.hover, button.marked, appear);
         return;
     }
     Color fill = mix(BUTTON, accent, button.hover);
@@ -144,7 +143,6 @@ static void drawCharacterPage(const Menu &menu, float fade, float grow) {
     const Character &character = CHARACTERS[menu.browsed];
     drawDisc({0, 0}, PAGE_RADIUS * grow, fadeBy(GLASS, fade));
     drawOutline({0, 0}, PAGE_RADIUS * grow, 1, fadeBy(EDGE, fade));
-    drawText(menu.text, TEXT_SIZE, "Choose your deskmate", HEADING_Y, Fade(WHITE, 0.7f * fade));
 
     // A lit stand under its feet.
     float ground = PREVIEW_CENTRE.y + screenOffset({0, 0, 0}).y * PREVIEW_SCALE;

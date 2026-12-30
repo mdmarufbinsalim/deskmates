@@ -18,8 +18,6 @@ const int ICON_SWITCH_OFF = 0xe18b;
 const int ICON_SWITCH_ON = 0xe18c;
 const int ICON_BIN = 0xe18e;
 const int ICON_BACK = 0xe048;
-const int ICON_PREVIOUS = 0xe06e;
-const int ICON_NEXT = 0xe06f;
 
 static Font loadFont(const unsigned char *data, int size, int pixels, int *codepoints, int count) {
     Font font = LoadFontFromMemory(".ttf", data, size, pixels * SMOOTHING, codepoints, count);
@@ -33,13 +31,14 @@ Menu loadMenu(const std::vector<CharacterModel> &models) {
     menu.title = loadFont(INTER_TTF, sizeof(INTER_TTF), TITLE_SIZE, nullptr, 0);
 
     std::vector<int> icons = {ICON_POWER, ICON_DOWNLOAD, ICON_SWITCH_OFF, ICON_SWITCH_ON, ICON_BIN,
-                              ICON_BACK, ICON_PREVIOUS, ICON_NEXT};
+                              ICON_BACK};
     for (int i = 0; i < ACTION_COUNT; i++) {
         int icon = actionInfo((Action)i).icon;
         if (icon) icons.push_back(icon);
     }
     menu.icons = loadFont(ICONS_TTF, sizeof(ICONS_TTF), ICON_SIZE, icons.data(), (int)icons.size());
 
+    for (int type = 0; type < (int)TYPES.size(); type++) menu.chosen.push_back(firstOfType(type));
     for (size_t i = 0; i < models.size(); i++)
         menu.portraits.push_back(renderPortrait(CHARACTERS[i], models[i]));
     return menu;
@@ -63,7 +62,7 @@ static std::vector<Action> availableActions(const Character &character) {
 
 static MenuButton roundButton(MenuChoice choice, const std::string &label, int icon, Vector2 centre,
                               float radius) {
-    return {choice, label, icon, centre, radius, 0, 0, false, 1};
+    return {choice, label, icon, centre, radius, 0, 0, false, 1, false};
 }
 
 // Below the ring, `place` steps to the left of the middle.
@@ -100,22 +99,42 @@ static std::vector<MenuButton> createActionPage(const Menu &menu) {
     return buttons;
 }
 
+static MenuButton portraitButton(int character, const std::string &label, Vector2 centre, float radius,
+                                 bool marked) {
+    MenuButton button = roundButton({MenuChoice::Browse, Action::Idle, character}, label, 0, centre, radius);
+    button.marked = marked;
+    return button;
+}
+
+// Down the left side of the preview, and what doesn't fit there down the right.
+static void addVariants(std::vector<MenuButton> &buttons, const Menu &menu, int type) {
+    int count = (int)TYPES[type].variants.size(), left = std::min(count, VARIANTS_PER_SIDE);
+    for (int i = 0; i < count; i++) {
+        bool onLeft = i < left;
+        int row = onLeft ? i : i - left, rows = onLeft ? left : count - left;
+        float step = fminf(VARIANT_STEP, VARIANT_STEP * VARIANTS_PER_SIDE / rows);
+        float y = PREVIEW_CENTRE.y + (row - (rows - 1) / 2.0f) * step;
+        float x = sqrtf(VARIANT_DISTANCE * VARIANT_DISTANCE - y * y);
+        int character = firstOfType(type) + i;
+        buttons.push_back(portraitButton(character, CHARACTERS[character].name, {onLeft ? -x : x, y},
+                                         step * 0.42f, character == menu.browsed));
+    }
+}
+
 static std::vector<MenuButton> createCharacterPage(const Menu &menu) {
-    int count = (int)CHARACTERS.size();
-    auto browse = [&](int character) {
-        return MenuChoice{MenuChoice::Browse, Action::Idle, (character + count) % count};
-    };
+    int count = (int)TYPES.size(), current = typeOf(menu.browsed);
     std::vector<MenuButton> buttons = {
-        roundButton({MenuChoice::Back, Action::Idle, 0}, "Back", ICON_BACK, {-128, -118}, 17),
-        roundButton(browse(menu.browsed - 1), "Previous", ICON_PREVIOUS,
-                    {-ARROW_DISTANCE, PREVIEW_CENTRE.y}, 21),
-        roundButton(browse(menu.browsed + 1), "Next", ICON_NEXT,
-                    {ARROW_DISTANCE, PREVIEW_CENTRE.y}, 21),
-    };
-    float step = fminf(PORTRAIT_STEP, PORTRAITS_WIDTH / count);
-    for (int i = 0; i < count; i++)
-        buttons.push_back(roundButton(browse(i), CHARACTERS[i].name, 0,
-                                      {(i - (count - 1) / 2.0f) * step, PORTRAIT_Y}, step * 0.41f));
+        roundButton({MenuChoice::Back, Action::Idle, 0}, "Back", ICON_BACK, {0, BACK_Y}, 17)};
+    addVariants(buttons, menu, current);
+
+    float step = fminf(TYPE_STEP, TYPES_WIDTH / count);
+    for (int type = 0; type < count; type++) {
+        bool marked = type == current;
+        buttons.push_back(portraitButton(marked ? menu.browsed : menu.chosen[type], TYPES[type].name,
+                                         {(type - (count - 1) / 2.0f) * step, TYPE_Y}, step * 0.41f,
+                                         marked));
+    }
+
     MenuButton select = roundButton({MenuChoice::Switch, Action::Idle, menu.browsed}, "Select", 0,
                                     {0, SELECT_Y}, 16);
     select.stretch = 34;
@@ -141,7 +160,15 @@ static void browse(Menu &menu, int character) {
     menu.browsed = character;
     menu.browseTime = 0;
     std::vector<MenuButton> buttons = createCharacterPage(menu);
-    for (size_t i = 0; i < buttons.size(); i++) buttons[i].hover = menu.buttons[i].hover;
+    // Buttons that stay in place keep their state, new ones pop up.
+    for (MenuButton &button : buttons) {
+        button.shown = 0;
+        for (const MenuButton &before : menu.buttons)
+            if (Vector2Equals(before.centre, button.centre)) {
+                button.shown = before.shown;
+                button.hover = before.hover;
+            }
+    }
     menu.buttons = buttons;
 }
 

@@ -4,8 +4,14 @@ Small voxel characters that live on your desktop. They walk, nap, dance and dig
 on top of your other windows, and wander across all your monitors. Pick one up and
 drop it where you like, and it sleeps there until you wake it.
 
-There are five to choose from: Maple the fox kit, Yuki the white cat, Smokey the tabby
-cat, Biscuit the dog and Sakura the girl. The cats also have a scratching post.
+There are four types to choose from, some of them in more than one variant:
+
+| Type | Variants |
+|---|---|
+| Fox | Maple, a fluffy kit, and Rusty, a pixel fox |
+| Cat | Yuki, a fluffy white cat, and Smokey, a pixel tabby. Both have a scratching post |
+| Dog | Biscuit, a golden retriever, and Toffee, a pixel dog |
+| Girl | Sakura |
 
 ## Install
 
@@ -92,13 +98,13 @@ Quit. It downloads the new version, then restarts. On Linux this needs `curl`.
 | Click | The character hops, or wakes up |
 | Drag | Picks the character up. Where you drop it, it sleeps until you click it |
 | Right-click | Opens the menu: pick an action, change character, start at login, update, uninstall or quit |
-| Click **Characters** at the top of the menu | Opens the character screen: browse with the arrows or the small portraits, then click **Select** |
+| Click **Characters** at the top of the menu | Opens the character screen: pick a type at the bottom and a variant at the side, then click **Select** |
 | Right-click again, or click outside the buttons | Closes the menu |
 
 deskmates starts with the character you used last. Only one runs at a time, so
 opening it again does nothing. When it isn't running, you can also start a certain
 character from a terminal, such as `~/.local/bin/deskmates cat`. The others are
-`fox`, `tabby`, `dog` and `girl`, and their names work too.
+`tabby`, `fox`, `pixel-fox`, `dog`, `pixel-dog` and `girl`, and their names work too.
 
 Clicks that miss the character go through to the window underneath. This works
 on Linux and Windows only.
@@ -113,7 +119,7 @@ On Debian or Ubuntu:
 ```sh
 sudo apt install build-essential cmake libgl-dev libx11-dev libxext-dev
 make run                  # the fox
-make run CHARACTER=cat    # or tabby, dog or girl
+make run CHARACTER=cat    # or any other id, such as pixel-fox
 ```
 
 On Windows, with Visual Studio's C++ tools:
@@ -133,14 +139,25 @@ Every push to `main` is built for Linux and Windows and published as a release b
 [`release.yml`](.github/workflows/release.yml). Pushes that only change Markdown
 files are skipped.
 
-## Add a character
+## Add a variant
 
-1. Create `src/characters/<name>.cpp`. [`tabby.cpp`](src/characters/tabby.cpp) is a
-   good one to copy. It holds the id, name, model, colours, speeds and habits.
-2. Declare it and add it to the list in
-   [`roster.cpp`](src/characters/roster.cpp).
+Each type of character has a folder in `src/characters`, with one file for each
+variant and one, named after the type, that lists them.
+
+1. Create `src/characters/<type>/<variant>.cpp`.
+   [`cat/tabby.cpp`](src/characters/cat/tabby.cpp) is a good one to copy. It holds
+   the id, name, model, colours, speeds and habits.
+2. Declare it and add it to the list in `src/characters/<type>/<type>.cpp`, such as
+   [`cat/cat.cpp`](src/characters/cat/cat.cpp). The first one is shown until the
+   user selects another.
 
 It then shows up on the character screen and works with `make run CHARACTER=<id>`.
+
+## Add a type
+
+1. Create the folder with a variant and the file that lists it, as above.
+2. Declare the type and add it to the list in
+   [`roster.cpp`](src/characters/roster.cpp).
 
 ## Add an action
 
@@ -159,7 +176,7 @@ It then shows up on the character screen and works with `make run CHARACTER=<id>
 | Folder in `src` | Contents |
 |---|---|
 | `animation` | Poses, actions and how bodies move |
-| `characters` | The characters and their models |
+| `characters` | The characters and their models, with a folder for each type |
 | `buddy` | What a character does on the desktop, and how it is drawn |
 | `menu` | The circular menu and the character screen |
 | `graphics` | Voxel meshes, smooth furry shapes and canvases |

@@ -111,7 +111,7 @@ static CharacterModel loadModel() {
             buildLongHair(), buildArm(), buildLeg()};
 }
 
-Character girl() {
+Character pixelGirl() {
     return {"girl", "Sakura", "Girl", {255, 111, 158, 255}, loadModel, animateBiped, 90, 230, {0, 0, 0},
             {Action::Walk, Action::Walk, Action::Run, Action::Idle, Action::Sit, Action::Wave,
              Action::Wave, Action::Dance, Action::Dance, Action::Twirl, Action::Sleep}};

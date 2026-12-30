@@ -41,7 +41,7 @@ static CharacterModel loadModel() {
             tail.build(), leg.build(), leg.build()};
 }
 
-Character tabby() {
+Character tabbyCat() {
     return {"tabby", "Smokey", "Tabby cat", {129, 150, 255, 255}, loadModel, animateQuadruped, 100, 300, {1.1f, 2.0f, 0.3f},
             {Action::Walk, Action::Walk, Action::Run, Action::Idle, Action::Sit, Action::Groom,
              Action::Groom, Action::Scratch, Action::Scratch, Action::Stretch, Action::Sleep, Action::Sleep},

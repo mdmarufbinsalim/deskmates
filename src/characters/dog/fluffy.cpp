@@ -193,7 +193,7 @@ static CharacterModel loadModel() {
             buildTail(), buildLeg(0.95f, 0), buildLeg(1.15f, 0.45f)};
 }
 
-Character dog() {
+Character fluffyDog() {
     return {"dog", "Biscuit", "Golden retriever", {245, 180, 60, 255}, loadModel, animateFeline,
             140, 360, {0.15f, 13.0f, 0.6f},
             {Action::Walk, Action::Walk, Action::Run, Action::Run, Action::Idle, Action::Sit,

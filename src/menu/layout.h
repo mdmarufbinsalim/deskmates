@@ -12,9 +12,11 @@ const int TEXT_SIZE = 13, TITLE_SIZE = 24, ICON_SIZE = 20;
 
 // The character page.
 const float PAGE_RADIUS = 208;
-const float HEADING_Y = -180, NAME_Y = 46, KIND_Y = 73;  // tops of the text
-const float ARROW_DISTANCE = 158;
-const float PORTRAIT_Y = 118, PORTRAIT_STEP = 44, PORTRAITS_WIDTH = 270;
+const float BACK_Y = -179;
+const float NAME_Y = 46, KIND_Y = 73;  // tops of the text
+const float TYPE_Y = 119, TYPE_STEP = 48, TYPES_WIDTH = 270;
+const float VARIANT_DISTANCE = 164, VARIANT_STEP = 50;
+const int VARIANTS_PER_SIDE = 4;
 const float SELECT_Y = 169;
 
 inline Vector2 onCircle(float degrees, float distance) {

@@ -8,6 +8,7 @@
 namespace fs = std::filesystem;
 
 const std::string CHARACTER_KEY = "character=";
+const std::string CHOSEN_KEY = "chosen=";
 const std::string PROGRAM_KEY = "program=";
 
 static fs::path settingsFile() {
@@ -20,8 +21,10 @@ static void saveSetup(const Setup &setup) {
     if (file.empty()) return;
     std::error_code ignored;
     fs::create_directories(file.parent_path(), ignored);
-    std::ofstream(file) << CHARACTER_KEY << setup.character << '\n'
-                        << PROGRAM_KEY << setup.menuProgram.u8string() << '\n';
+    std::ofstream stream(file);
+    stream << CHARACTER_KEY << setup.character << '\n';
+    for (const std::string &id : setup.chosen) stream << CHOSEN_KEY << id << '\n';
+    stream << PROGRAM_KEY << setup.menuProgram.u8string() << '\n';
 }
 
 Setup loadSetup() {
@@ -34,15 +37,18 @@ Setup loadSetup() {
     while (std::getline(stream, line)) {
         if (line.rfind(CHARACTER_KEY, 0) == 0)
             setup.character = line.substr(CHARACTER_KEY.size());
+        else if (line.rfind(CHOSEN_KEY, 0) == 0)
+            setup.chosen.push_back(line.substr(CHOSEN_KEY.size()));
         else if (line.rfind(PROGRAM_KEY, 0) == 0)
             setup.menuProgram = fs::u8path(line.substr(PROGRAM_KEY.size()));
     }
     return setup;
 }
 
-void rememberCharacter(Setup &setup, const std::string &name) {
-    if (setup.program.empty() || setup.character == name) return;
-    setup.character = name;
+void rememberCharacter(Setup &setup, const std::string &id, const std::vector<std::string> &chosen) {
+    if (setup.program.empty() || (setup.character == id && setup.chosen == chosen)) return;
+    setup.character = id;
+    setup.chosen = chosen;
     saveSetup(setup);
 }
 

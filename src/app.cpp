@@ -11,6 +11,7 @@
 #include "raymath.h"
 #include "update/updater.h"
 
+#include <string>
 #include <vector>
 
 const int WINDOW_SIZE = 440;
@@ -52,18 +53,29 @@ static bool openWindow() {
     return true;
 }
 
+static void useCharacter(App &app, int character) {
+    app.character = character;
+    app.menu.chosen[typeOf(character)] = character;
+    std::vector<std::string> chosen;
+    for (int each : app.menu.chosen) chosen.push_back(CHARACTERS[each].id);
+    rememberCharacter(app.setup, CHARACTERS[character].id, chosen);
+}
+
 static App loadApp(int character, const Setup &setup) {
     App app = {};
     app.buddyCanvas = loadCanvas(VIEW_SIZE);
     app.menuCanvas = loadCanvas(WINDOW_SIZE);
     for (const Character &entry : CHARACTERS) app.models.push_back(entry.load());
     app.menu = loadMenu(app.models);
-    app.character = character;
     app.buddy = createBuddy(CHARACTERS[character]);
     app.updater = startUpdater();
     app.setup = setup;
     addShortcuts(app.setup);
-    rememberCharacter(app.setup, CHARACTERS[character].id);
+    for (const std::string &id : setup.chosen) {
+        int chosen = findCharacter(id);
+        if (chosen >= 0) app.menu.chosen[typeOf(chosen)] = chosen;
+    }
+    useCharacter(app, character);
     app.menu.canSetUp = !app.setup.program.empty();
     app.menu.startsAtLogin = startsAtLogin();
     app.running = true;
@@ -109,9 +121,8 @@ static void applyChoice(App &app, const MenuChoice &choice) {
             startAction(app.buddy, choice.action);
             break;
         case MenuChoice::Switch:
-            app.character = choice.character;
             app.buddy.character = &CHARACTERS[choice.character];
-            rememberCharacter(app.setup, CHARACTERS[choice.character].id);
+            useCharacter(app, choice.character);
             wake(app.buddy);
             startAction(app.buddy, Action::Hop);
             break;
