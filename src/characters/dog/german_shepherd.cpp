@@ -1,8 +1,7 @@
 #include "characters/dog/breed.h"
 #include "characters/furry.h"
 
-const Color GOLDEN_TAN = {190, 124, 62, 255};
-const Color PALE_TAN = {222, 160, 98, 255};
+const Color GOLDEN_TAN = {178, 110, 52, 255};
 const Color MAHOGANY = {138, 70, 30, 255};
 const Color BLACK_COAT = {30, 25, 27, 255};
 
@@ -44,7 +43,7 @@ static Color paintBody(Vector3 point) {
 }
 
 static Color paintLeg(Vector3 point) {
-    return ColorLerp(shade(0.45f * ramp(-1.8f, 0.2f, point.y)), PALE_TAN, ramp(-1.2f, -3.8f, point.y));
+    return shade(0.15f + 0.45f * ramp(-3, 0.2f, point.y));
 }
 
 static Color paintTail(Vector3 point) {
@@ -68,7 +67,7 @@ static CharacterShape buildShape() {
     breed.earLining = {204, 154, 130, 255};
     breed.iris = {122, 72, 38, 255};
     breed.closedEye = {146, 98, 66, 255};
-    breed.toes = {150, 98, 52, 255};
+    breed.toes = {104, 58, 28, 255};
     breed.head = paintHead;
     breed.body = paintBody;
     breed.leg = paintLeg;
