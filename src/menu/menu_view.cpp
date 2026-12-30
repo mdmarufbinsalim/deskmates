@@ -113,14 +113,15 @@ void drawMenu(const Menu &menu) {
         if (button.choice.type == MenuChoice::Switch || button.choice.type == MenuChoice::Perform)
             continue;
         Vector2 centre = onCircle(button.angle, button.distance * grow);
-        drawDisc(centre, 25, glass);
-        drawOutline(centre, 25, 1, edge);
+        drawDisc(centre, 25 * button.shown, glass);
+        drawOutline(centre, 25 * button.shown, 1, edge);
     }
 
     int count = (int)menu.buttons.size();
     for (int i = 0; i < count; i++) {
         float delay = 0.5f * i / count;
-        drawButton(menu, menu.buttons[i], Clamp((progress - delay) / 0.5f, 0, 1));
+        float appear = Clamp((progress - delay) / 0.5f, 0, 1);
+        drawButton(menu, menu.buttons[i], fminf(appear, menu.buttons[i].shown));
     }
     drawLabel(menu, fade);
     EndBlendMode();

@@ -22,6 +22,7 @@ struct MenuButton {
     float angle, distance, radius;
     float hover;
     bool confirming;  // the next click on it counts
+    float shown;  // 0 to 1, for buttons that join an open menu
 };
 
 struct Menu {
@@ -29,7 +30,7 @@ struct Menu {
     std::vector<RenderTexture2D> portraits;
     std::vector<MenuButton> buttons;
     int character;
-    std::string updateLabel;  // shows an update button unless empty
+    std::string updateLabel;  // set with setUpdateLabel
     bool canSetUp;  // shows the buttons for starting at login and uninstalling
     bool startsAtLogin;
     bool open;
@@ -40,6 +41,9 @@ struct Menu {
 Menu loadMenu(const std::vector<CharacterModel> &models);
 void unloadMenu(Menu &menu);
 void openMenu(Menu &menu, int character);
+
+// Shows an update button unless empty, also when the menu is already open.
+void setUpdateLabel(Menu &menu, const std::string &label);
 
 // `mouse` is relative to the menu's centre.
 MenuChoice updateMenu(Menu &menu, Vector2 mouse, bool mouseInside, bool clicked, float dt);

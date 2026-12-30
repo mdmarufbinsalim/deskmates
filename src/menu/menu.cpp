@@ -9,6 +9,7 @@
 
 const float OPEN_TIME = 0.32f;
 const float CLOSE_TIME = 0.16f;
+const float JOIN_TIME = 0.25f;
 const float AWAY_LIMIT = 3.0f;
 const int ICON_POWER = 0xe140;
 const int ICON_DOWNLOAD = 0xe0b2;
@@ -55,7 +56,11 @@ static std::vector<Action> availableActions(const Character &character) {
 
 // Below the ring, `place` steps to the left of the middle.
 static MenuButton dockButton(MenuChoice::Type type, const std::string &label, int icon, int place) {
-    return {{type, Action::Idle, 0}, label, icon, 90 + place * DOCK_STEP, DOCK_DISTANCE, 19, 0, false};
+    return {{type, Action::Idle, 0}, label, icon, 90 + place * DOCK_STEP, DOCK_DISTANCE, 19, 0, false, 1};
+}
+
+static MenuButton updateButton(const std::string &label) {
+    return dockButton(MenuChoice::Update, label, ICON_DOWNLOAD, -1);
 }
 
 static std::vector<MenuButton> createButtons(const Menu &menu) {
@@ -65,15 +70,14 @@ static std::vector<MenuButton> createButtons(const Menu &menu) {
     for (size_t i = 0; i < actions.size(); i++) {
         const ActionInfo &info = actionInfo(actions[i]);
         buttons.push_back({{MenuChoice::Perform, actions[i], 0}, info.label, info.icon,
-                           -90 + 360.0f * i / actions.size(), ACTION_DISTANCE, 21, 0, false});
+                           -90 + 360.0f * i / actions.size(), ACTION_DISTANCE, 21, 0, false, 1});
     }
     int count = (int)CHARACTERS.size();
     for (int i = 0; i < count; i++)
         buttons.push_back({{MenuChoice::Switch, Action::Idle, i}, CHARACTERS[i].name, 0,
-                           -90 + (i - (count - 1) / 2.0f) * DOCK_STEP, DOCK_DISTANCE, 24, 0, false});
+                           -90 + (i - (count - 1) / 2.0f) * DOCK_STEP, DOCK_DISTANCE, 24, 0, false, 1});
     buttons.push_back(dockButton(MenuChoice::Quit, "Quit", ICON_POWER, 0));
-    if (!menu.updateLabel.empty())
-        buttons.push_back(dockButton(MenuChoice::Update, menu.updateLabel, ICON_DOWNLOAD, -1));
+    if (!menu.updateLabel.empty()) buttons.push_back(updateButton(menu.updateLabel));
     if (menu.canSetUp) {
         bool on = menu.startsAtLogin;
         buttons.push_back(dockButton(MenuChoice::StartAtLogin,
@@ -91,6 +95,18 @@ void openMenu(Menu &menu, int character) {
     menu.buttons = createButtons(menu);
 }
 
+void setUpdateLabel(Menu &menu, const std::string &label) {
+    if (label == menu.updateLabel) return;
+    menu.updateLabel = label;
+    for (MenuButton &button : menu.buttons) {
+        if (button.choice.type != MenuChoice::Update) continue;
+        button.label = label;
+        return;
+    }
+    menu.buttons.push_back(updateButton(label));
+    menu.buttons.back().shown = 0;
+}
+
 MenuChoice updateMenu(Menu &menu, Vector2 mouse, bool mouseInside, bool clicked, float dt) {
     menu.progress += dt / (menu.open ? OPEN_TIME : -CLOSE_TIME);
     menu.progress = Clamp(menu.progress, 0, 1);
@@ -98,6 +114,7 @@ MenuChoice updateMenu(Menu &menu, Vector2 mouse, bool mouseInside, bool clicked,
 
     MenuButton *hovered = nullptr;
     for (MenuButton &button : menu.buttons) {
+        button.shown = fminf(button.shown + dt / JOIN_TIME, 1);
         Vector2 centre = onCircle(button.angle, button.distance);
         bool over = mouseInside && Vector2Distance(mouse, centre) <= button.radius + 3;
         if (over) hovered = &button;

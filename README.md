@@ -78,9 +78,9 @@ If you put the program somewhere else, delete it there too.
 
 ## Updates
 
-deskmates looks for a new version when it starts and every six hours. When there
-is one, the menu has an **Update** button next to Quit. It downloads the new
-version, then restarts. On Linux this needs `curl`.
+deskmates looks for a new version when it starts, when you open the menu, and
+every six hours. When there is one, the menu has an **Update** button next to
+Quit. It downloads the new version, then restarts. On Linux this needs `curl`.
 
 ## Controls
 

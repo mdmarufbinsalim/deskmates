@@ -3,7 +3,6 @@
 #include "update/releases.h"
 #include "version.h"
 
-#include <chrono>
 #include <fstream>
 #include <sstream>
 #include <thread>
@@ -12,6 +11,7 @@
 namespace fs = std::filesystem;
 
 const auto CHECK_INTERVAL = std::chrono::hours(6);
+const auto SHORTEST_INTERVAL = std::chrono::minutes(1);
 
 static fs::path sibling(fs::path program, const char *suffix) {
     program += suffix;
@@ -43,14 +43,27 @@ static std::string latestVersion(const fs::path &program) {
 
 static void checkUntilFound(Updater updater) {
     while (true) {
+        {
+            std::lock_guard<std::mutex> lock(updater->mutex);
+            updater->lastCheck = std::chrono::steady_clock::now();
+        }
         std::string latest = latestVersion(updater->program);
         if (parseVersion(latest) > parseVersion(DESKMATES_VERSION)) {
             updater->version = latest;
             updater->state = UpdateState::Available;
             return;
         }
-        std::this_thread::sleep_for(CHECK_INTERVAL);
+        std::unique_lock<std::mutex> lock(updater->mutex);
+        updater->wake.wait_for(lock, CHECK_INTERVAL, [&] { return updater->checkWanted; });
+        updater->checkWanted = false;
     }
+}
+
+void checkForUpdate(Update &update) {
+    std::lock_guard<std::mutex> lock(update.mutex);
+    if (std::chrono::steady_clock::now() - update.lastCheck < SHORTEST_INTERVAL) return;
+    update.checkWanted = true;
+    update.wake.notify_one();
 }
 
 Updater startUpdater() {

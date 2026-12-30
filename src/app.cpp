@@ -121,6 +121,7 @@ static void toggleMenu(App &app) {
         app.menu.open = false;
         return;
     }
+    checkForUpdate(*app.updater);
     openMenu(app.menu, app.character);
     app.buddy.holdSpot = fitOnMonitor(app.buddy.position, WINDOW_SIZE / 2.0f);
 }
@@ -162,7 +163,7 @@ static void update(App &app, float dt) {
         app.restart = true;
         app.running = false;
     }
-    app.menu.updateLabel = updateLabel(*app.updater);
+    setUpdateLabel(app.menu, updateLabel(*app.updater));
 
     bool clicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     bool menuWasOpen = app.menu.open;
