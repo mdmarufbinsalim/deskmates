@@ -51,8 +51,9 @@ void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, boo
     setBend(material, {});
     neck = attach(rig.head);
     neck.y -= pose.headDrop;
+    Matrix level = joint(neck, -pose.bodyPitch * pose.headLevel, 0, body);
     DrawMesh(eyesClosed ? model.headEyesClosed : model.head, material,
-             joint(neck, pose.headPitch, pose.headYaw + bendAngle(spine, rig.head), body));
+             joint({}, pose.headPitch, pose.headYaw + bendAngle(spine, rig.head), level));
 
     Vector3 root = attach(rig.tail);
     root.y -= pose.tailDrop;

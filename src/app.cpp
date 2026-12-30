@@ -71,6 +71,7 @@ static App loadApp(int character, const Setup &setup) {
 
 static void unloadApp(App &app) {
     unloadMud(app.buddy.mud);
+    unloadScratchPost(app.buddy.scratchPost);
     unloadMenu(app.menu);
     for (CharacterModel &model : app.models) unloadCharacter(model);
     UnloadRenderTexture(app.menuCanvas);

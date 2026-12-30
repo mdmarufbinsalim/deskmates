@@ -24,6 +24,7 @@ void drawBuddy(const Buddy &buddy, const CharacterModel &model, RenderTexture2D 
     BeginMode3D(CAMERA);
     drawCharacter(model, buddy.pose, buddy.yaw, eyesClosed(buddy));
     drawMud(buddy.mud);
+    drawScratchPost(buddy.scratchPost);
     EndMode3D();
     if (buddy.action == Action::Sleep) {
         BeginMode2D({{0, 0}, {0, 0}, 0, (float)SMOOTHING});

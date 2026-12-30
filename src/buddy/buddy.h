@@ -1,6 +1,7 @@
 #pragma once
 
 #include "buddy/mud.h"
+#include "buddy/scratch_post.h"
 #include "characters/character.h"
 #include "raylib.h"
 
@@ -19,6 +20,7 @@ struct Buddy {
     float stride;
     Pose pose;
     Mud mud;
+    ScratchPost scratchPost;
     bool held;  // stays at holdSpot while the menu is open
     Vector2 holdSpot;  // also follows the cursor while carried
     bool napping;  // sleeps at napSpot until woken

@@ -21,6 +21,7 @@ static const ActionInfo ACTIONS[] = {
     {"Wave", 0xe1d7, 3, 6, 0},
     {"Dance", 0xe122, 3, 6, 0},
     {"Twirl", 0xe1b0, 3, 6, SPINS},
+    {"Scratch", 0xe4f5, 5, 9, MIRRORED},
     {"Dangle", 0, INFINITY, INFINITY, 0},
     {"Drop", 0, 0.6f, 0.6f, 0},
 };

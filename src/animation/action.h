@@ -3,7 +3,7 @@
 enum class Action {
     Idle, Walk, Run, Sit, Sleep, Hop,
     Pounce, Stretch, Groom, Dig, ChaseTail,
-    Wave, Dance, Twirl,
+    Wave, Dance, Twirl, Scratch,
     Dangle, Drop,
 };
 

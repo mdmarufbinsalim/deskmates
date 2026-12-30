@@ -31,6 +31,7 @@ Pose blend(const Pose &from, const Pose &to, float amount) {
     result.headYaw = Lerp(from.headYaw, to.headYaw, amount);
     result.headPitch = Lerp(from.headPitch, to.headPitch, amount);
     result.headDrop = Lerp(from.headDrop, to.headDrop, amount);
+    result.headLevel = Lerp(from.headLevel, to.headLevel, amount);
     result.tailYaw = Lerp(from.tailYaw, to.tailYaw, amount);
     result.tailPitch = Lerp(from.tailPitch, to.tailPitch, amount);
     result.tailDrop = Lerp(from.tailDrop, to.tailDrop, amount);
