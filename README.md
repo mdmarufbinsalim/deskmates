@@ -6,12 +6,12 @@ drop it where you like, and it sleeps there until you wake it.
 
 There are four types to choose from, some of them in more than one variant:
 
-| Type | Furry | Pixel |
+| Type | Detailed | Pixel |
 |---|---|---|
 | Fox | Maple the red fox, Frost the Arctic fox | Rusty |
 | Cat | Yuki the white cat, Pamuk the Turkish Angora, Anya the Russian Blue, Laddu the brown tabby | Smokey the tabby |
 | Dog | Biscuit the golden retriever, Dollar the German Shepherd, Duke the Doberman, Storm the husky, Misha the Samoyed | Toffee |
-| Girl | | Sakura |
+| Girl | Akari the shrine maiden, Rin in street style, Tsubaki in a kimono, Hinata in a sailor uniform, Yumi the pop idol | |
 
 All variants of a type can do the same things. The cats have a scratching post
 and sometimes scratch your screen, and the dogs dig, chase their tails and fetch a ball.
@@ -174,7 +174,9 @@ variant and one, named after the type, that lists them.
    It holds the id, name, model, colours and speeds. For a furry fox, cat or dog,
    copy one that uses the `breed.h` in its folder, such as
    [`dog/husky.cpp`](src/characters/dog/husky.cpp): the body is shared, so a breed
-   only sets its build and its coat. For a pixel one, copy
+   only sets its build and its coat. For a girl, copy one that uses `look.h`, such as
+   [`girl/sailor.cpp`](src/characters/girl/sailor.cpp): it sets the hair, the eyes
+   and the clothes. For a pixel one, copy
    [`cat/tabby.cpp`](src/characters/cat/tabby.cpp).
 2. Declare it and add it to the list in `src/characters/<type>/<type>.cpp`, such as
    [`cat/cat.cpp`](src/characters/cat/cat.cpp). The first one is shown until the
@@ -208,7 +210,7 @@ It then shows up on the character screen and works with `make run CHARACTER=<id>
 | `characters` | The characters and their models, with a folder for each type |
 | `buddy` | What a character does on the desktop, and how it is drawn |
 | `menu` | The circular menu and the character screen |
-| `graphics` | Voxel meshes, smooth furry shapes and canvases |
+| `graphics` | Voxel meshes, smooth furry and drawn shapes, and canvases |
 | `setup` | Settings, shortcuts and uninstalling |
 | `update` | Finding and installing new versions |
 | `platform` | Windows, shortcuts, processes and downloads for each operating system |

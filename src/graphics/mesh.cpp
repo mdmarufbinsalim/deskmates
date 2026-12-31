@@ -1,5 +1,6 @@
 #include "graphics/mesh.h"
 #include "raymath.h"
+#include "rlgl.h"
 
 static const char *VERTEX_SHADER = R"(#version 330
 in vec3 vertexPosition;
@@ -9,6 +10,7 @@ in vec4 vertexTangent;
 uniform mat4 mvp;
 uniform mat4 matModel;
 uniform vec3 bend[3];  // the axes, then the start, length and angle
+uniform float outline;  // how far to move the surface out
 out vec3 normal;
 out vec4 color;
 out vec4 hair;
@@ -26,6 +28,7 @@ void main() {
         direction += bend[0] * (normalFar * c - normalSide * s - normalFar) +
                      bend[1] * (normalFar * s + normalSide * c - normalSide);
     }
+    position += direction * outline;
     normal = mat3(matModel) * direction;
     color = vertexColor;
     hair = vertexTangent;
@@ -70,6 +73,24 @@ void main() {
     vec3 tint = mix(vec3(0.60, 0.64, 0.76), vec3(1.03, 1.02, 1.0), smoothstep(0.05, 0.85, light));
     tint *= mix(vec3(0.74, 0.77, 0.87), vec3(1.0), smoothstep(0.0, 0.5, facing));
     finalColor = vec4(min(color.rgb * tint * depth, 1.0), color.a);
+}
+)";
+
+// Like a drawing: one tone in the light, one in the shade, and lines around it all.
+static const char *DRAWN_SHADER = R"(#version 330
+in vec3 normal;
+in vec4 color;
+uniform float outline;
+out vec4 finalColor;
+void main() {
+    if (outline > 0.0) {
+        finalColor = vec4(color.rgb * vec3(0.34, 0.26, 0.32), color.a);
+        return;
+    }
+    vec3 direction = normalize(normal);
+    float light = dot(direction, normalize(vec3(0.3, 0.75, 0.7)));
+    vec3 tint = mix(vec3(0.80, 0.71, 0.82), vec3(1.0), smoothstep(-0.02, 0.06, light));
+    finalColor = vec4(color.rgb * tint, color.a);
 }
 )";
 
@@ -137,3 +158,15 @@ static Material loadMaterial(const char *fragmentShader) {
 
 Material loadVoxelMaterial() { return loadMaterial(VOXEL_SHADER); }
 Material loadSmoothMaterial() { return loadMaterial(SMOOTH_SHADER); }
+Material loadDrawnMaterial() { return loadMaterial(DRAWN_SHADER); }
+
+void drawOutline(const Mesh &mesh, const Material &material, Matrix place, float width) {
+    const float none = 0;
+    int outline = GetShaderLocation(material.shader, "outline");
+    SetShaderValue(material.shader, outline, &width, SHADER_UNIFORM_FLOAT);
+    // Slightly larger, and only the far side of it.
+    rlSetCullFace(RL_CULL_FACE_FRONT);
+    DrawMesh(mesh, material, place);
+    rlSetCullFace(RL_CULL_FACE_BACK);
+    SetShaderValue(material.shader, outline, &none, SHADER_UNIFORM_FLOAT);
+}

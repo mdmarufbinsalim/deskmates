@@ -13,9 +13,12 @@ struct Pose {
     float tailYaw, tailPitch, tailDrop;
     float limbs[4];  // front left, front right, back left, back right
     float armRaise[2];  // sideways lift of the front limbs
+    float armTwist[2];  // around their length, outwards
     // Bends within a part, as the angle between its two ends.
     float spineCurl, tailCurl;
     float wristBend;  // of all paws, forwards
+    // In the middle of the limbs, if they have a joint there. Forwards.
+    float elbows[2], knees[2];
 };
 
 void setLimbs(Pose &pose, float frontLeft, float frontRight, float backLeft, float backRight);

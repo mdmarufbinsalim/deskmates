@@ -18,7 +18,7 @@
 
 const int WINDOW_SIZE = 440;
 const Vector2 WINDOW_CENTRE = {WINDOW_SIZE / 2.0f, WINDOW_SIZE / 2.0f};
-const int CLICK_RADIUS = 60;
+const float CLICK_HEIGHT = 16, CLICK_RADIUS = 60;  // for all but tall characters
 const float MENU_LIFT = 24;  // raises the character above its name in the menu
 const float DRAG_DISTANCE = 6;  // less than this is a click
 const float GRIP_SPEED = 14;
@@ -39,7 +39,7 @@ struct App {
     Menu menu;
     Drag drag;
     RenderTexture2D buddyCanvas;
-    RenderTexture2D windowCanvas;  // for the menu, or a buddy whose ball flies ahead
+    RenderTexture2D windowCanvas;  // for the menu, or a buddy that jumps or whose ball flies ahead
     Updater updater;
     Setup setup;
     bool running;
@@ -229,16 +229,18 @@ static void placeWindow(const App &app) {
         platformSetClickArea(WINDOW_SIZE / 2, WINDOW_SIZE / 2, WINDOW_SIZE);
         return;
     }
-    Vector3 middle = {0, 8 + buddy.pose.height * app.model->rig.scale, 0};
+    const Rig &rig = app.model->rig;
+    float tall = fmaxf((rig.hipHeight + rig.head.y) * rig.scale * 1.2f, CLICK_HEIGHT);
+    Vector3 middle = {0, tall / 2 + buddy.pose.height * rig.scale, 0};
     Vector2 centre = Vector2Add(WINDOW_CENTRE, screenOffset(middle));
-    platformSetClickArea((int)centre.x, (int)centre.y, CLICK_RADIUS);
+    platformSetClickArea((int)centre.x, (int)centre.y, (int)(CLICK_RADIUS * tall / CLICK_HEIGHT));
 }
 
 static void draw(const App &app) {
     const Menu &menu = app.menu;
     bool menuVisible = menu.progress > 0, choosing = isChoosing(menu);
-    const RenderTexture2D &buddyCanvas =
-        app.buddy.ball.shown > 0 && !menuVisible ? app.windowCanvas : app.buddyCanvas;
+    bool needsRoom = app.buddy.ball.shown > 0 || app.buddy.pose.height > 0;
+    const RenderTexture2D &buddyCanvas = needsRoom && !menuVisible ? app.windowCanvas : app.buddyCanvas;
     if (app.preview)
         drawPreview(CHARACTERS[menu.browsed], *app.preview, menu.browseTime, app.buddyCanvas);
     else if (!choosing)

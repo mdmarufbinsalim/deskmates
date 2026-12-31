@@ -21,10 +21,17 @@ static Vector3 findTop(const MeshData &head) {
     return {0, top, depth / count};
 }
 
+static Material loadMaterial(Surface surface) {
+    switch (surface) {
+        case Surface::Smooth: return loadSmoothMaterial();
+        case Surface::Drawn: return loadDrawnMaterial();
+        default: return loadVoxelMaterial();
+    }
+}
+
 CharacterModel loadCharacter(CharacterShape shape) {
     Vector3 top = findTop(shape.head);
-    bool smooth = shape.surface == Surface::Smooth;
-    return {shape.rig, smooth ? loadSmoothMaterial() : loadVoxelMaterial(), shape.body.upload(),
+    return {shape.rig, shape.surface, loadMaterial(shape.surface), shape.body.upload(),
             shape.head.upload(), shape.headEyesClosed.upload(), shape.tail.upload(),
             shape.frontLimb.upload(), shape.backLimb.upload(), top};
 }
@@ -88,17 +95,31 @@ Vector3 mouthPoint(const CharacterModel &model, const Pose &pose, float yaw) {
     return Vector3Transform(model.rig.mouth, headJoint(model.rig, pose, bodyJoint(model.rig, pose, yaw)));
 }
 
+static Bend limbBend(const Rig &rig, const Pose &pose, int i) {
+    const float length = 0.8f;
+    float middle = i < 2 ? rig.elbow : rig.knee;
+    if (middle > 0)
+        return {{0, -1, 0}, {0, 0, 1}, middle - length / 2, length, i < 2 ? pose.elbows[i] : pose.knees[i - 2]};
+    return {{0, -1, 0}, {0, 0, 1}, rig.hipHeight * 0.8f, length, pose.wristBend};
+}
+
 static Matrix limbJoint(const Rig &rig, const Pose &pose, Matrix body, int i) {
     Matrix limb = joint(attach(rig, pose, rig.limbs[i]), pose.limbs[i],
                         bendAngle(spineBend(rig, pose), rig.limbs[i]), body);
     if (i >= 2) return limb;
-    float raise = i == 0 ? pose.armRaise[i] : -pose.armRaise[i];
-    return MatrixMultiply(MatrixRotateZ(raise), limb);
+    float side = i == 0 ? 1 : -1;
+    Matrix turn = MatrixMultiply(MatrixRotateY(side * pose.armTwist[i]), MatrixRotateZ(side * pose.armRaise[i]));
+    return MatrixMultiply(turn, limb);
 }
 
 Vector3 pawPoint(const CharacterModel &model, const Pose &pose, float yaw, int paw) {
     float length = model.rig.hipHeight + model.rig.limbs[paw].y;
     return Vector3Transform({0, -length, 0}, limbJoint(model.rig, pose, bodyJoint(model.rig, pose, yaw), paw));
+}
+
+static void drawPart(const CharacterModel &model, const Mesh &mesh, Matrix place) {
+    DrawMesh(mesh, model.material, place);
+    if (model.surface == Surface::Drawn) drawOutline(mesh, model.material, place, 0.055f);
 }
 
 void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, bool eyesClosed) {
@@ -110,18 +131,19 @@ void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, boo
     slope.m1 = -fall.x;
     slope.m9 = -fall.y;
     setBend(material, spineBend(rig, pose));
-    DrawMesh(model.body, material, MatrixMultiply(slope, body));
+    drawPart(model, model.body, MatrixMultiply(slope, body));
 
     setBend(material, {});
-    DrawMesh(eyesClosed ? model.headEyesClosed : model.head, material, headJoint(rig, pose, body));
+    drawPart(model, eyesClosed ? model.headEyesClosed : model.head, headJoint(rig, pose, body));
 
     Vector3 root = attach(rig, pose, rig.tail);
     root.y -= pose.tailDrop;
     setBend(material, {{0, 0, -1}, {-1, 0, 0}, 0, 5, pose.tailCurl});
-    DrawMesh(model.tail, material, joint(root, pose.tailPitch, pose.tailYaw, body));
+    drawPart(model, model.tail, joint(root, pose.tailPitch, pose.tailYaw, body));
 
-    setBend(material, {{0, -1, 0}, {0, 0, 1}, rig.hipHeight * 0.8f, 0.8f, pose.wristBend});
-    for (int i = 0; i < 4; i++)
-        DrawMesh(i < 2 ? model.frontLimb : model.backLimb, material, limbJoint(rig, pose, body, i));
+    for (int i = 0; i < 4; i++) {
+        setBend(material, limbBend(rig, pose, i));
+        drawPart(model, i < 2 ? model.frontLimb : model.backLimb, limbJoint(rig, pose, body, i));
+    }
     setBend(material, {});
 }

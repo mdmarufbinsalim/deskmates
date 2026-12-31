@@ -31,3 +31,6 @@ float bendAngle(const Bend &bend, Vector3 point);
 
 Material loadVoxelMaterial();
 Material loadSmoothMaterial();
+Material loadDrawnMaterial();
+// Only for the drawn material. `width` is in the units of the mesh.
+void drawOutline(const Mesh &mesh, const Material &material, Matrix place, float width);

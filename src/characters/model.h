@@ -12,9 +12,10 @@ struct Rig {
     Vector3 limbs[4];  // same order as Pose::limbs
     float headSize = 6;  // frames the portrait
     Vector3 mouth = {};  // where it holds a ball, from the joint of the head
+    float elbow = 0, knee = 0;  // how far down the limb they are, 0 without
 };
 
-enum class Surface { Voxels, Smooth };
+enum class Surface { Voxels, Smooth, Drawn };
 
 // Made without the graphics card, so that any thread can do it.
 struct CharacterShape {
@@ -25,6 +26,7 @@ struct CharacterShape {
 
 struct CharacterModel {
     Rig rig;
+    Surface surface;
     Material material;
     Mesh body, head, headEyesClosed, tail, frontLimb, backLimb;
     Vector3 headTop;  // from the joint of the head

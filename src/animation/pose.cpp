@@ -18,6 +18,11 @@ Pose mirror(const Pose &pose) {
     setLimbs(result, pose.limbs[1], pose.limbs[0], pose.limbs[3], pose.limbs[2]);
     result.armRaise[0] = pose.armRaise[1];
     result.armRaise[1] = pose.armRaise[0];
+    for (int i = 0; i < 2; i++) {
+        result.armTwist[i] = pose.armTwist[1 - i];
+        result.elbows[i] = pose.elbows[1 - i];
+        result.knees[i] = pose.knees[1 - i];
+    }
     return result;
 }
 
@@ -40,7 +45,11 @@ Pose blend(const Pose &from, const Pose &to, float amount) {
     result.tailCurl = Lerp(from.tailCurl, to.tailCurl, amount);
     result.wristBend = Lerp(from.wristBend, to.wristBend, amount);
     for (int i = 0; i < 4; i++) result.limbs[i] = Lerp(from.limbs[i], to.limbs[i], amount);
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < 2; i++) {
         result.armRaise[i] = Lerp(from.armRaise[i], to.armRaise[i], amount);
+        result.armTwist[i] = Lerp(from.armTwist[i], to.armTwist[i], amount);
+        result.elbows[i] = Lerp(from.elbows[i], to.elbows[i], amount);
+        result.knees[i] = Lerp(from.knees[i], to.knees[i], amount);
+    }
     return result;
 }
