@@ -9,8 +9,8 @@ There are four types to choose from, some of them in more than one variant:
 | Type | Furry | Pixel |
 |---|---|---|
 | Fox | Maple the red fox, Frost the Arctic fox | Rusty |
-| Cat | Yuki the white cat, Pamuk the Turkish Angora, Anya the Russian Blue | Smokey the tabby |
-| Dog | Biscuit the golden retriever, Rex the German Shepherd, Duke the Doberman, Storm the husky, Misha the Samoyed | Toffee |
+| Cat | Yuki the white cat, Pamuk the Turkish Angora, Anya the Russian Blue, Laddu the brown tabby | Smokey the tabby |
+| Dog | Biscuit the golden retriever, Dollar the German Shepherd, Duke the Doberman, Storm the husky, Misha the Samoyed | Toffee |
 | Girl | | Sakura |
 
 All variants of a type can do the same things. The cats have a scratching post, and

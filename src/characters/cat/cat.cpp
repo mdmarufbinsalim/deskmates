@@ -3,6 +3,7 @@
 Character whiteCat();
 Character turkishAngora();
 Character russianBlue();
+Character brownTabby();
 Character tabbyCat();
 
 CharacterType cat() {
@@ -10,5 +11,5 @@ CharacterType cat() {
             {Action::Walk, Action::Walk, Action::Run, Action::Idle, Action::Sit, Action::Groom,
              Action::Groom, Action::Scratch, Action::Scratch, Action::Stretch, Action::Sleep,
              Action::Sleep},
-            {whiteCat(), turkishAngora(), russianBlue(), tabbyCat()}};
+            {whiteCat(), turkishAngora(), russianBlue(), brownTabby(), tabbyCat()}};
 }

@@ -76,6 +76,6 @@ static CharacterShape buildShape() {
 }
 
 Character germanShepherd() {
-    return {"german-shepherd", "Rex", "German Shepherd", {214, 144, 76, 255}, buildShape, animateFeline,
+    return {"german-shepherd", "Dollar", "German Shepherd", {214, 144, 76, 255}, buildShape, animateFeline,
             150, 380, {0, 9.0f, 0.4f}};
 }
