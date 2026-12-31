@@ -13,8 +13,9 @@ character or an action.
 
 Every push to `main` publishes a release that users are offered as an update, so
 only push there what is ready for them. Pushes that only change Markdown files
-don't. The asset names and `version.txt` in
+don't. The asset names, `<asset>.version` and `version.txt` in
 `.github/workflows/release.yml` must stay as they are: installed copies use them.
+A release doesn't wait for its Mac build, which is added when it is done.
 
 There are no automated tests. After a change, build and check it in the running
 app.

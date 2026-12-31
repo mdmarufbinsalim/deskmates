@@ -162,7 +162,8 @@ remember the character.
 
 Every push to `main` is built for Linux, Windows and macOS and published as a release by
 [`release.yml`](.github/workflows/release.yml). Pushes that only change Markdown
-files are skipped.
+files are skipped. The Mac version can follow a little later. Until then, the release
+has the previous one.
 
 ## Add a variant
 

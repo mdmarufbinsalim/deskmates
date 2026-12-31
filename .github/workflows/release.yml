@@ -1,14 +1,15 @@
 # Builds every push to main and publishes it as a release, unless it only changes
-# documentation.
+# documentation. The release doesn't wait for the Mac build, as Macs can be hard to
+# get. Until it is done, the release has the Mac program of the release before.
+#
+# Installed copies read the version in <asset>.version, so each system is offered an
+# update once its own program is there. Copies up to 1.1.23 read version.txt.
 name: Release
 
 on:
   push:
     branches: [main]
     paths-ignore: ['**.md']
-
-# One at a time, so that the newest push is also the latest release.
-concurrency: release
 
 permissions:
   contents: read
@@ -42,10 +43,11 @@ jobs:
           strip build/deskmates
           mv build/deskmates ${{ matrix.asset }}
           ./${{ matrix.asset }} --check-version $VERSION
+          echo $VERSION > ${{ matrix.asset }}.version
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
-          path: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}*
           if-no-files-found: error
 
   windows:
@@ -64,18 +66,20 @@ jobs:
           cmake --build build --config Release --parallel
           mv build/Release/deskmates.exe $ASSET
           ./$ASSET --check-version $VERSION
+          echo $VERSION > $ASSET.version
       - name: Pack the software renderer
         run: cmake -DOUTPUT=$RENDERER -P cmake/software_renderer.cmake
       - uses: actions/upload-artifact@v7
         with:
           name: deskmates-windows-x86_64
           path: |
-            ${{ env.ASSET }}
+            ${{ env.ASSET }}*
             ${{ env.RENDERER }}
           if-no-files-found: error
 
   macos:
-    runs-on: macos-latest
+    # Intel, which is available sooner than macos-latest.
+    runs-on: macos-15-intel
     env:
       ASSET: deskmates-macos
     steps:
@@ -91,29 +95,64 @@ jobs:
           codesign --force --sign - build/deskmates
           mv build/deskmates $ASSET
           lipo $ASSET -verify_arch arm64 x86_64
+          codesign --verify --strict --all-architectures $ASSET
           ./$ASSET --check-version $VERSION
+          echo $VERSION > $ASSET.version
       - uses: actions/upload-artifact@v7
         with:
           name: deskmates-macos
-          path: ${{ env.ASSET }}
+          path: ${{ env.ASSET }}*
           if-no-files-found: error
 
   release:
-    needs: [linux, windows, macos]
+    needs: [linux, windows]
     runs-on: ubuntu-latest
+    concurrency: release
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
+          pattern: deskmates-[lw]*
           path: files
           merge-multiple: true
+      - name: Take over the Mac program
+        # Its files are missing for a moment while they are being replaced.
+        run: |
+          for try in 1 2 3 4 5; do
+            gh release download --dir files --pattern 'deskmates-macos*' --clobber &&
+              [ -f files/deskmates-macos ] && exit
+            sleep 10
+          done
+          echo "::warning::The latest release has no Mac program to take over"
       - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           echo $VERSION > files/version.txt
           cp assets/inter-LICENSE.txt assets/icons-LICENSE.txt files/
+          # A newer push may have been faster.
+          newest=$( (gh release view --json tagName --jq .tagName || true; echo v$VERSION) | sort -V | tail -1)
+          latest=$([ $newest = v$VERSION ] && echo true || echo false)
           gh release create v$VERSION files/* --target $GITHUB_SHA --title "deskmates $VERSION" \
-            --generate-notes --latest
+            --generate-notes --latest=$latest
+
+  release-macos:
+    needs: [release, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: deskmates-macos
+      - name: Publish
+        # The version goes last, as it offers the program to installed copies.
+        run: |
+          gh release upload v$VERSION deskmates-macos --clobber
+          gh release upload v$VERSION deskmates-macos.version --clobber

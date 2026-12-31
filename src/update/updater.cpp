@@ -35,7 +35,7 @@ static std::vector<int> parseVersion(const std::string &text) {
 static std::string latestVersion(const fs::path &program) {
     fs::path file = sibling(program, ".latest");
     std::string version;
-    if (downloadFile(RELEASES + "/latest/download/version.txt", file)) std::ifstream(file) >> version;
+    if (downloadFile(RELEASES + "/latest/download/" DESKMATES_ASSET ".version", file)) std::ifstream(file) >> version;
     std::error_code ignored;
     fs::remove(file, ignored);
     return version;
