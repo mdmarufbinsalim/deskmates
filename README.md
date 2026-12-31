@@ -111,8 +111,8 @@ If you put the program somewhere else, delete it there too.
 ## Updates
 
 deskmates looks for a new version when it starts, when you open the menu, and
-every six hours. When there is one, the menu has an **Update** button next to
-Quit. It downloads the new version, then restarts. On Linux this needs `curl`.
+every six hours. When there is one, the menu has an **Update** button at
+the bottom. It downloads the new version, then restarts. On Linux this needs `curl`.
 
 ## Controls
 
@@ -120,7 +120,7 @@ Quit. It downloads the new version, then restarts. On Linux this needs `curl`.
 |---|---|
 | Click | The character hops, or wakes up |
 | Drag | Picks the character up. Where you drop it, it sleeps until you click it |
-| Right-click | Opens the menu: pick an action, change character, start at login, update, uninstall or quit |
+| Right-click | Opens the menu: pick an action, change character, follow the mouse, start at login, update, uninstall or quit |
 | Click **Characters** at the top of the menu | Opens the character screen: pick a type at the bottom and a variant at the side, then click **Select** |
 | Right-click again, or click outside the buttons | Closes the menu |
 
@@ -130,6 +130,15 @@ character from a terminal, such as `~/.local/bin/deskmates cat`. You can
 use any name from the table at the top, such as `yuki`.
 
 Clicks that miss the character go through to the window underneath.
+
+### Follow the mouse
+
+Right-click the character and click the pointer next to Quit. It then runs after
+the mouse and waits beside it. Click it again to turn it off. An action you
+pick from the menu is finished first, and a character you put down to sleep stays
+there until you click it.
+
+On Wayland, it can only see the mouse over some windows, so it may lose track of it.
 
 ## Build it yourself
 

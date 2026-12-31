@@ -17,6 +17,7 @@ const int ICON_SWITCH_OFF = 0xe18b;
 const int ICON_SWITCH_ON = 0xe18c;
 const int ICON_BIN = 0xe18e;
 const int ICON_BACK = 0xe048;
+const int ICON_POINTER = 0xe1c3;
 
 static Font loadFont(const unsigned char *data, int size, int pixels, int *codepoints, int count) {
     Font font = LoadFontFromMemory(".ttf", data, size, pixels * SMOOTHING, codepoints, count);
@@ -30,7 +31,7 @@ Menu loadMenu() {
     menu.title = loadFont(INTER_TTF, sizeof(INTER_TTF), TITLE_SIZE, nullptr, 0);
 
     std::vector<int> icons = {ICON_POWER, ICON_DOWNLOAD, ICON_SWITCH_OFF, ICON_SWITCH_ON, ICON_BIN,
-                              ICON_BACK};
+                              ICON_BACK, ICON_POINTER};
     for (int i = 0; i < ACTION_COUNT; i++) {
         int icon = actionInfo((Action)i).icon;
         if (icon) icons.push_back(icon);
@@ -70,7 +71,7 @@ static MenuButton dockButton(MenuChoice::Type type, const std::string &label, in
 }
 
 static MenuButton updateButton(const std::string &label) {
-    return dockButton(MenuChoice::Update, label, ICON_DOWNLOAD, -1);
+    return dockButton(MenuChoice::Update, label, ICON_DOWNLOAD, -2);
 }
 
 static std::vector<MenuButton> createActionPage(const Menu &menu) {
@@ -86,6 +87,11 @@ static std::vector<MenuButton> createActionPage(const Menu &menu) {
     characters.stretch = 44;
     buttons.push_back(characters);
     buttons.push_back(dockButton(MenuChoice::Quit, "Quit", ICON_POWER, 0));
+    MenuButton follow = dockButton(MenuChoice::Follow,
+                                   menu.follows ? "Follow mouse: on" : "Follow mouse: off",
+                                   ICON_POINTER, -1);
+    follow.marked = menu.follows;
+    buttons.push_back(follow);
     if (!menu.updateLabel.empty()) buttons.push_back(updateButton(menu.updateLabel));
     if (menu.canSetUp) {
         bool on = menu.startsAtLogin;

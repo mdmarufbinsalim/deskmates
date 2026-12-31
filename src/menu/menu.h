@@ -10,7 +10,7 @@ const float MENU_RADIUS = 212;
 
 struct MenuChoice {
     enum Type {
-        None, Close, Quit, Update, StartAtLogin, Uninstall, Perform, Switch,
+        None, Close, Quit, Update, StartAtLogin, Follow, Uninstall, Perform, Switch,
         OpenCharacters, Browse, Back,  // these stay within the menu
     } type;
     Action action;
@@ -27,7 +27,7 @@ struct MenuButton {
     float hover;
     bool confirming;  // the next click on it counts
     float shown;  // 0 to 1, for buttons that join an open menu
-    bool marked;  // the portrait of what is selected
+    bool marked;  // what is selected or turned on
 };
 
 enum class MenuPage { Actions, Characters };
@@ -44,6 +44,7 @@ struct Menu {
     std::string updateLabel;  // set with setUpdateLabel
     bool canSetUp;  // shows the buttons for starting at login and uninstalling
     bool startsAtLogin;
+    bool follows;
     bool open;
     float progress;  // 0 closed, 1 open
     float awayTime;

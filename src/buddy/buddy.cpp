@@ -14,6 +14,8 @@ const float SWING_PER_SPEED = 0.0007f;  // radians for each pixel per second
 const float SWING_LIMIT = 0.9f;
 const float PICK_UP_JOLT = 5.0f;
 const float LANDING_JOLT = -8.0f;
+// From the cursor. It stops far enough away to leave what is under the cursor clickable.
+const float FOLLOW_STOP = 110, FOLLOW_START = 160;
 
 static Vector2 randomSpot() {
     int monitor = GetRandomValue(0, GetMonitorCount() - 1);
@@ -21,6 +23,17 @@ static Vector2 randomSpot() {
     int margin = VIEW_SIZE / 2;
     return {corner.x + GetRandomValue(margin, GetMonitorWidth(monitor) - margin),
             corner.y + GetRandomValue(margin, GetMonitorHeight(monitor) - margin)};
+}
+
+Vector2 fitOnMonitor(Vector2 position, float margin) {
+    for (int i = 0; i < GetMonitorCount(); i++) {
+        Vector2 corner = GetMonitorPosition(i);
+        float width = (float)GetMonitorWidth(i), height = (float)GetMonitorHeight(i);
+        if (!CheckCollisionPointRec(position, {corner.x, corner.y, width, height})) continue;
+        return {Clamp(position.x, corner.x + margin, corner.x + width - margin),
+                Clamp(position.y, corner.y + margin, corner.y + height - margin)};
+    }
+    return position;
 }
 
 static float randomLength(const ActionInfo &info) {
@@ -31,8 +44,14 @@ static float randomLength(const ActionInfo &info) {
 void startAction(Buddy &buddy, Action action) {
     buddy.action = action;
     buddy.actionTime = 0;
+    buddy.asked = false;
     buddy.actionLength = randomLength(actionInfo(action));
     if (action == Action::Fetch) startFetch(buddy);
+}
+
+void askFor(Buddy &buddy, Action action) {
+    startAction(buddy, action);
+    buddy.asked = true;
 }
 
 Buddy createBuddy(const Character &character) {
@@ -66,6 +85,10 @@ void wake(Buddy &buddy) {
     buddy.napping = false;
 }
 
+static bool staysInPlace(Action action) {
+    return !actionInfo(action).has(MOVES_TO_TARGET) && action != Action::Fetch;
+}
+
 static void startNextAction(Buddy &buddy) {
     if (buddy.napping) {
         startAction(buddy, Action::Sleep);
@@ -83,12 +106,28 @@ static void startNextAction(Buddy &buddy) {
         return;
     }
     if (continueFetch(buddy)) return;
+    if (buddy.following && buddy.action == Action::Run) {
+        startAction(buddy, Action::Idle);
+        return;
+    }
 
     const std::vector<Action> &habits = buddy.character->habits;
     Action next;
     do next = habits[GetRandomValue(0, (int)habits.size() - 1)];
-    while (next == buddy.action);
+    while (next == buddy.action || (buddy.following && !staysInPlace(next)));
     startAction(buddy, next);
+}
+
+static void follow(Buddy &buddy) {
+    bool busy = buddy.held || buddy.napping || buddy.asked || buddy.action == Action::Dangle ||
+                isFetching(buddy);
+    if (!buddy.following || busy) return;
+    Vector2 away = Vector2Subtract(buddy.position, buddy.cursor);
+    if (buddy.action != Action::Run && Vector2Length(away) > FOLLOW_START)
+        startAction(buddy, Action::Run);
+    if (buddy.action != Action::Run) return;
+    Vector2 beside = Vector2Add(buddy.cursor, Vector2Scale(Vector2Normalize(away), FOLLOW_STOP));
+    buddy.target = fitOnMonitor(beside, REACH_MARGIN);
 }
 
 static float currentSpeed(const Buddy &buddy) {
@@ -165,6 +204,7 @@ void updateBuddy(Buddy &buddy, const CharacterModel &model, float dt) {
     buddy.actionTime += dt;
 
     if (buddy.held && isFetching(buddy)) startAction(buddy, Action::Idle);
+    follow(buddy);
     const ActionInfo &info = actionInfo(buddy.action);
     float targetYaw = info.has(MOVES_TO_TARGET) ? moveToTarget(buddy, dt)
                       : info.has(KEEPS_FACING)  ? buddy.yaw

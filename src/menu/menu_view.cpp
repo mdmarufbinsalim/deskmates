@@ -104,7 +104,7 @@ static void drawButton(const Menu &menu, const MenuButton &button, float appear)
         drawPortrait(menu, button.choice.character, centre, radius, button.hover, button.marked, appear);
         return;
     }
-    Color fill = mix(BUTTON, accent, button.hover);
+    Color fill = mix(button.marked ? Fade(accent, 0.6f) : BUTTON, accent, button.hover);
     drawDisc(centre, radius, fadeBy(fill, appear));
     drawIcon(menu.icons, button.icon, centre, scale, Fade(WHITE, appear));
 }

@@ -22,7 +22,6 @@ const float CLICK_HEIGHT = 16, CLICK_RADIUS = 60;  // for all but tall character
 const float MENU_LIFT = 24;  // raises the character above its name in the menu
 const float DRAG_DISTANCE = 6;  // less than this is a click
 const float GRIP_SPEED = 14;
-const float DROP_MARGIN = VIEW_SIZE / 4.0f;  // keeps it within reach
 
 struct Drag {
     enum State { None, Pressed, Carrying } state;
@@ -84,6 +83,7 @@ static App loadApp(int character, const Setup &setup) {
     useCharacter(app, character);
     app.menu.canSetUp = !app.setup.program.empty();
     app.menu.startsAtLogin = startsAtLogin();
+    app.menu.follows = app.buddy.following = setup.follows;
     app.running = true;
     return app;
 }
@@ -100,18 +100,6 @@ static void unloadApp(App &app) {
     UnloadRenderTexture(app.buddyCanvas);
 }
 
-// The nearest place at least `margin` away from the edges of the current monitor.
-static Vector2 fitOnMonitor(Vector2 position, float margin) {
-    for (int i = 0; i < GetMonitorCount(); i++) {
-        Vector2 corner = GetMonitorPosition(i);
-        float width = (float)GetMonitorWidth(i), height = (float)GetMonitorHeight(i);
-        if (!CheckCollisionPointRec(position, {corner.x, corner.y, width, height})) continue;
-        return {Clamp(position.x, corner.x + margin, corner.x + width - margin),
-                Clamp(position.y, corner.y + margin, corner.y + height - margin)};
-    }
-    return position;
-}
-
 static void applyChoice(App &app, const MenuChoice &choice) {
     switch (choice.type) {
         case MenuChoice::Quit: app.running = false; break;
@@ -121,19 +109,26 @@ static void applyChoice(App &app, const MenuChoice &choice) {
             app.menu.startsAtLogin = startsAtLogin();
             openMenu(app.menu, app.character);
             break;
+        case MenuChoice::Follow:
+            app.menu.follows = app.buddy.following = !app.buddy.following;
+            rememberFollowing(app.setup, app.buddy.following);
+            if (!app.buddy.following) break;
+            wake(app.buddy);
+            askFor(app.buddy, Action::Hop);
+            break;
         case MenuChoice::Uninstall:
             app.uninstall = true;
             app.running = false;
             break;
         case MenuChoice::Perform:
             if (choice.action != Action::Sleep) wake(app.buddy);
-            startAction(app.buddy, choice.action);
+            askFor(app.buddy, choice.action);
             break;
         case MenuChoice::Switch:
             app.buddy.character = &CHARACTERS[choice.character];
             useCharacter(app, choice.character);
             wake(app.buddy);
-            startAction(app.buddy, Action::Hop);
+            askFor(app.buddy, Action::Hop);
             break;
         default: break;  // stays within the menu
     }
@@ -151,15 +146,13 @@ static void toggleMenu(App &app) {
 
 static void tap(Buddy &buddy) {
     wake(buddy);
-    if (buddy.action != Action::Hop) startAction(buddy, Action::Hop);
+    if (buddy.action != Action::Hop) askFor(buddy, Action::Hop);
 }
 
 static void updateDrag(App &app, bool pressed, float dt) {
     Buddy &buddy = app.buddy;
     Drag &drag = app.drag;
-    int x, y;
-    platformCursor(x, y);
-    Vector2 cursor = {(float)x, (float)y};
+    Vector2 cursor = buddy.cursor;
     Vector2 grip = gripOffset(buddy, *app.model);
 
     if (pressed) drag = {Drag::Pressed, cursor, {}};
@@ -175,7 +168,7 @@ static void updateDrag(App &app, bool pressed, float dt) {
     if (drag.state == Drag::None || IsMouseButtonDown(MOUSE_BUTTON_LEFT)) return;
 
     if (drag.state == Drag::Carrying)
-        dropToSleep(buddy, fitOnMonitor(buddy.position, DROP_MARGIN));
+        dropToSleep(buddy, fitOnMonitor(buddy.position, REACH_MARGIN));
     else
         tap(buddy);
     drag.state = Drag::None;
@@ -205,6 +198,9 @@ static void update(App &app, float dt) {
     }
     setUpdateLabel(app.menu, updateLabel(*app.updater));
 
+    int x, y;
+    platformCursor(x, y);
+    app.buddy.cursor = {(float)x, (float)y};
     bool clicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     bool menuWasOpen = app.menu.open;
     Vector2 mouse = Vector2Subtract(GetMousePosition(), WINDOW_CENTRE);

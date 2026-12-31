@@ -10,10 +10,12 @@ struct Setup {
     std::filesystem::path menuProgram;  // the one the app menu entry was made for
     std::string character;  // the last one used, empty at first
     std::vector<std::string> chosen;  // the last variant used of each type
+    bool follows = false;  // runs after the mouse
 };
 
 Setup loadSetup();
 void rememberCharacter(Setup &setup, const std::string &id, const std::vector<std::string> &chosen);
+void rememberFollowing(Setup &setup, bool follows);
 
 // Adds the program to the app menu, unless that was done before. Does it again
 // when the program has moved, but not when the user removed the entry.

@@ -9,6 +9,7 @@ namespace fs = std::filesystem;
 
 const std::string CHARACTER_KEY = "character=";
 const std::string CHOSEN_KEY = "chosen=";
+const std::string FOLLOWS_KEY = "follows=";
 const std::string PROGRAM_KEY = "program=";
 
 static fs::path settingsFile() {
@@ -24,6 +25,7 @@ static void saveSetup(const Setup &setup) {
     std::ofstream stream(file);
     stream << CHARACTER_KEY << setup.character << '\n';
     for (const std::string &id : setup.chosen) stream << CHOSEN_KEY << id << '\n';
+    stream << FOLLOWS_KEY << setup.follows << '\n';
     stream << PROGRAM_KEY << setup.menuProgram.u8string() << '\n';
 }
 
@@ -39,6 +41,8 @@ Setup loadSetup() {
             setup.character = line.substr(CHARACTER_KEY.size());
         else if (line.rfind(CHOSEN_KEY, 0) == 0)
             setup.chosen.push_back(line.substr(CHOSEN_KEY.size()));
+        else if (line.rfind(FOLLOWS_KEY, 0) == 0)
+            setup.follows = line.substr(FOLLOWS_KEY.size()) == "1";
         else if (line.rfind(PROGRAM_KEY, 0) == 0)
             setup.menuProgram = fs::u8path(line.substr(PROGRAM_KEY.size()));
     }
@@ -49,6 +53,12 @@ void rememberCharacter(Setup &setup, const std::string &id, const std::vector<st
     if (setup.program.empty() || (setup.character == id && setup.chosen == chosen)) return;
     setup.character = id;
     setup.chosen = chosen;
+    saveSetup(setup);
+}
+
+void rememberFollowing(Setup &setup, bool follows) {
+    if (setup.program.empty()) return;
+    setup.follows = follows;
     saveSetup(setup);
 }
 
