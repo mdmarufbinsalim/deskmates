@@ -36,6 +36,7 @@ struct Buddy {
     Vector2 napSpot;
     bool following;  // runs after the cursor
     Vector2 cursor;  // on the whole desktop
+    bool cursorSeen;  // otherwise it may have moved on
     float swing, swingSpeed;  // radians, around the grip
     float stretch, stretchSpeed;  // 0 is the normal height, 0.5 half as much again
 };

@@ -10,6 +10,7 @@ namespace fs = std::filesystem;
 const std::string CHARACTER_KEY = "character=";
 const std::string CHOSEN_KEY = "chosen=";
 const std::string FOLLOWS_KEY = "follows=";
+const std::string TRACKING_KEY = "tracking=";
 const std::string PROGRAM_KEY = "program=";
 
 static fs::path settingsFile() {
@@ -26,6 +27,7 @@ static void saveSetup(const Setup &setup) {
     stream << CHARACTER_KEY << setup.character << '\n';
     for (const std::string &id : setup.chosen) stream << CHOSEN_KEY << id << '\n';
     stream << FOLLOWS_KEY << setup.follows << '\n';
+    stream << TRACKING_KEY << setup.trackingAdded << '\n';
     stream << PROGRAM_KEY << setup.menuProgram.u8string() << '\n';
 }
 
@@ -43,6 +45,8 @@ Setup loadSetup() {
             setup.chosen.push_back(line.substr(CHOSEN_KEY.size()));
         else if (line.rfind(FOLLOWS_KEY, 0) == 0)
             setup.follows = line.substr(FOLLOWS_KEY.size()) == "1";
+        else if (line.rfind(TRACKING_KEY, 0) == 0)
+            setup.trackingAdded = line.substr(TRACKING_KEY.size()) == "1";
         else if (line.rfind(PROGRAM_KEY, 0) == 0)
             setup.menuProgram = fs::u8path(line.substr(PROGRAM_KEY.size()));
     }
@@ -68,6 +72,12 @@ void addShortcuts(Setup &setup) {
     if (!addToAppMenu(setup.program)) return;
     if (startsAtLogin()) setStartAtLogin(setup.program, true);
     setup.menuProgram = setup.program;
+    saveSetup(setup);
+}
+
+void addTracking(Setup &setup) {
+    if (setup.program.empty() || !prepareTracking(!setup.trackingAdded) || setup.trackingAdded) return;
+    setup.trackingAdded = true;
     saveSetup(setup);
 }
 

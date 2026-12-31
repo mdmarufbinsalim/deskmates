@@ -1,5 +1,6 @@
 #include "icon.h"
 #include "platform/desktop.h"
+#include "platform/cursor/gnome_extension.h"
 
 #include <cstdlib>
 #include <fstream>
@@ -109,6 +110,10 @@ bool menuIconIsCurrent() {
     return entry.find(iconFile().filename().string()) != std::string::npos;
 }
 
+bool prepareTracking(bool add) {
+    return isGnomeWayland() && (add || hasGnomeExtension()) && addGnomeExtension();
+}
+
 bool startsAtLogin() {
     std::ifstream stream(loginEntry());
     if (!stream) return false;
@@ -129,6 +134,7 @@ void removeShortcuts() {
     std::error_code ignored;
     for (const fs::path &file : {menuEntry(), loginEntry()}) fs::remove(file, ignored);
     removeIcons({});
+    removeGnomeExtension();
 }
 
 void deleteProgram(const fs::path &program, const fs::path &folder) {

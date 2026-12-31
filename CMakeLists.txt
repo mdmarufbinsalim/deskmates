@@ -41,7 +41,9 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(deskmates PRIVATE
         src/platform/x11.cpp src/platform/process_posix.cpp src/platform/graphics_generic.cpp
         src/platform/desktop_linux.cpp src/platform/executable_linux.cpp)
-    target_link_libraries(deskmates PRIVATE X11::X11 X11::Xext)
+    target_link_libraries(deskmates PRIVATE X11::X11 X11::Xext ${CMAKE_DL_LIBS})
+    file(GLOB CURSOR_SOURCES CONFIGURE_DEPENDS src/platform/cursor/*.cpp)
+    target_sources(deskmates PRIVATE ${CURSOR_SOURCES})
     # Fewer requirements for the system it runs on.
     target_link_options(deskmates PRIVATE -static-libstdc++ -static-libgcc)
 elseif(APPLE)

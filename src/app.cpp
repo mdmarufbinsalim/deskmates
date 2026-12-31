@@ -66,6 +66,11 @@ static void useCharacter(App &app, int character) {
     rememberCharacter(app.setup, CHARACTERS[character].id, chosen);
 }
 
+static void setFollowing(App &app, bool following) {
+    app.menu.follows = app.buddy.following = following;
+    platformTrackCursor(following);
+}
+
 static App loadApp(int character, const Setup &setup) {
     App app = {};
     app.buddyCanvas = loadCanvas(VIEW_SIZE);
@@ -76,6 +81,7 @@ static App loadApp(int character, const Setup &setup) {
     app.updater = startUpdater();
     app.setup = setup;
     addShortcuts(app.setup);
+    addTracking(app.setup);
     for (const std::string &id : setup.chosen) {
         int chosen = findCharacter(id);
         if (chosen >= 0) app.menu.chosen[typeOf(chosen)] = chosen;
@@ -83,7 +89,7 @@ static App loadApp(int character, const Setup &setup) {
     useCharacter(app, character);
     app.menu.canSetUp = !app.setup.program.empty();
     app.menu.startsAtLogin = startsAtLogin();
-    app.menu.follows = app.buddy.following = setup.follows;
+    setFollowing(app, setup.follows);
     app.running = true;
     return app;
 }
@@ -98,6 +104,7 @@ static void unloadApp(App &app) {
     closeLibrary(app.library);
     UnloadRenderTexture(app.windowCanvas);
     UnloadRenderTexture(app.buddyCanvas);
+    platformTrackCursor(false);
 }
 
 static void applyChoice(App &app, const MenuChoice &choice) {
@@ -110,7 +117,7 @@ static void applyChoice(App &app, const MenuChoice &choice) {
             openMenu(app.menu, app.character);
             break;
         case MenuChoice::Follow:
-            app.menu.follows = app.buddy.following = !app.buddy.following;
+            setFollowing(app, !app.buddy.following);
             rememberFollowing(app.setup, app.buddy.following);
             if (!app.buddy.following) break;
             wake(app.buddy);
@@ -140,6 +147,8 @@ static void toggleMenu(App &app) {
         return;
     }
     checkForUpdate(*app.updater);
+    const char *limit = platformTrackingLimit();
+    app.menu.followLimit = limit ? limit : "";
     openMenu(app.menu, app.character);
     app.buddy.holdSpot = fitOnMonitor(app.buddy.position, WINDOW_SIZE / 2.0f);
 }
@@ -199,7 +208,7 @@ static void update(App &app, float dt) {
     setUpdateLabel(app.menu, updateLabel(*app.updater));
 
     int x, y;
-    platformCursor(x, y);
+    app.buddy.cursorSeen = platformCursor(x, y);
     app.buddy.cursor = {(float)x, (float)y};
     bool clicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     bool menuWasOpen = app.menu.open;

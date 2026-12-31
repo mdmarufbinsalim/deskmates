@@ -99,6 +99,8 @@ bool menuIconIsCurrent() {
     return std::string(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()) == iconData();
 }
 
+bool prepareTracking(bool) { return false; }
+
 bool startsAtLogin() {
     std::error_code ignored;
     return fs::exists(loginEntry(), ignored);

@@ -91,7 +91,7 @@ These commands do the same if deskmates doesn't start.
 Linux:
 
 ```sh
-pkill -x deskmates; rm -rf ~/.local/bin/deskmates ~/.local/bin/deskmates.old ~/.config/deskmates ~/.config/autostart/deskmates.desktop ~/.local/share/applications/deskmates.desktop; find ~/.local/share/icons/hicolor/256x256/apps -name 'deskmates*.png' -delete
+pkill -x deskmates; rm -rf ~/.local/bin/deskmates ~/.local/bin/deskmates.old ~/.config/deskmates ~/.config/autostart/deskmates.desktop ~/.local/share/applications/deskmates.desktop; find ~/.local/share/icons/hicolor/256x256/apps -name 'deskmates*.png' -delete; rm -rf ~/.local/share/gnome-shell/extensions/deskmates@mdmarufbinsalim.github.io
 ```
 
 Windows, in PowerShell:
@@ -138,7 +138,19 @@ the mouse and waits beside it. Click it again to turn it off. An action you
 pick from the menu is finished first, and a character you put down to sleep stays
 there until you click it.
 
-On Wayland, it can only see the mouse over some windows, so it may lose track of it.
+This works over all windows on Windows, macOS and X11. Wayland hides the mouse from
+programs, so there deskmates uses what each desktop offers:
+
+| Wayland desktop | |
+|---|---|
+| GNOME 42 or newer, as in Ubuntu and Fedora | deskmates adds a small GNOME extension when it first starts. It works after you next log in |
+| KDE Plasma 6, Hyprland | Works right away |
+| Sway 1.11 or newer, and others with `ext-image-copy-capture-v1` | Works right away |
+| Others | The character only notices the mouse over some windows, and wanders as usual the rest of the time |
+
+The GNOME extension only passes on where the mouse is, and only while deskmates
+follows it. You can turn it off in GNOME's **Extensions** app, and
+uninstalling deskmates removes it.
 
 ## Build it yourself
 

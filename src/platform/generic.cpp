@@ -9,8 +9,12 @@ bool platformInit() {
 // Not supported here: the whole window takes clicks.
 void platformSetClickArea(int, int, int) {}
 
-void platformCursor(int &x, int &y) {
+bool platformCursor(int &x, int &y) {
     Vector2 window = GetWindowPosition(), mouse = GetMousePosition();
     x = (int)(window.x + mouse.x);
     y = (int)(window.y + mouse.y);
+    return true;
 }
+
+void platformTrackCursor(bool) {}
+const char *platformTrackingLimit() { return nullptr; }

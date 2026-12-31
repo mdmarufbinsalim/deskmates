@@ -45,6 +45,10 @@ app.
   `DESKMATES_SOFTWARE_RENDERER=1` on Windows to force it.
 - On macOS a window only follows the mouse while it has the focus, which the pet
   rarely has. `src/platform/mac.mm` reports the mouse to it on every frame.
+- Wayland doesn't tell programs where the mouse is. `src/platform/cursor` has a file
+  for each desktop, and `wayland_cursor.cpp` picks one. GNOME needs
+  `assets/gnome-extension.js`, which `gnome_extension.cpp` installs. It runs inside the
+  desktop, so it must never block.
 - Name movement code after the body type (`quadruped`, `biped`), not after a
   character.
 - Write includes relative to `src`, such as `#include "menu/menu.h"`.

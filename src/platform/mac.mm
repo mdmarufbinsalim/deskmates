@@ -30,12 +30,16 @@ bool platformInit() {
     return true;
 }
 
-void platformCursor(int &x, int &y) {
+bool platformCursor(int &x, int &y) {
     // From the bottom of the first screen, where the window library counts from the top.
     NSPoint cursor = NSEvent.mouseLocation;
     x = (int)cursor.x;
     y = (int)(NSScreen.screens.firstObject.frame.size.height - cursor.y);
+    return true;
 }
+
+void platformTrackCursor(bool) {}
+const char *platformTrackingLimit() { return nullptr; }
 
 // The window library only follows the mouse while the window has the focus. Told every
 // time, as the system reports the mouse as gone when the window starts to ignore it.

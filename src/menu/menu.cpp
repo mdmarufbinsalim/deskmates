@@ -87,9 +87,9 @@ static std::vector<MenuButton> createActionPage(const Menu &menu) {
     characters.stretch = 44;
     buttons.push_back(characters);
     buttons.push_back(dockButton(MenuChoice::Quit, "Quit", ICON_POWER, 0));
-    MenuButton follow = dockButton(MenuChoice::Follow,
-                                   menu.follows ? "Follow mouse: on" : "Follow mouse: off",
-                                   ICON_POINTER, -1);
+    std::string followLabel = menu.follows ? "Follow mouse: on" : "Follow mouse: off";
+    if (menu.follows && !menu.followLimit.empty()) followLabel = menu.followLimit;
+    MenuButton follow = dockButton(MenuChoice::Follow, followLabel, ICON_POINTER, -1);
     follow.marked = menu.follows;
     buttons.push_back(follow);
     if (!menu.updateLabel.empty()) buttons.push_back(updateButton(menu.updateLabel));

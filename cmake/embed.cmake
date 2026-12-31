@@ -15,3 +15,4 @@ endfunction()
 
 embed(fonts.h inter.ttf icons.ttf)
 embed(icon.h icon.png)
+embed(gnome_extension_js.h gnome-extension.js)

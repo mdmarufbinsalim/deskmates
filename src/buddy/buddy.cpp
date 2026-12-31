@@ -85,6 +85,8 @@ void wake(Buddy &buddy) {
     buddy.napping = false;
 }
 
+static bool isFollowing(const Buddy &buddy) { return buddy.following && buddy.cursorSeen; }
+
 static bool staysInPlace(Action action) {
     return !actionInfo(action).has(MOVES_TO_TARGET) && action != Action::Fetch;
 }
@@ -106,7 +108,7 @@ static void startNextAction(Buddy &buddy) {
         return;
     }
     if (continueFetch(buddy)) return;
-    if (buddy.following && buddy.action == Action::Run) {
+    if (isFollowing(buddy) && buddy.action == Action::Run) {
         startAction(buddy, Action::Idle);
         return;
     }
@@ -114,14 +116,14 @@ static void startNextAction(Buddy &buddy) {
     const std::vector<Action> &habits = buddy.character->habits;
     Action next;
     do next = habits[GetRandomValue(0, (int)habits.size() - 1)];
-    while (next == buddy.action || (buddy.following && !staysInPlace(next)));
+    while (next == buddy.action || (isFollowing(buddy) && !staysInPlace(next)));
     startAction(buddy, next);
 }
 
 static void follow(Buddy &buddy) {
     bool busy = buddy.held || buddy.napping || buddy.asked || buddy.action == Action::Dangle ||
                 isFetching(buddy);
-    if (!buddy.following || busy) return;
+    if (!isFollowing(buddy) || busy) return;
     Vector2 away = Vector2Subtract(buddy.position, buddy.cursor);
     if (buddy.action != Action::Run && Vector2Length(away) > FOLLOW_START)
         startAction(buddy, Action::Run);

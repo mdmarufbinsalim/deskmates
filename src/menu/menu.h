@@ -45,6 +45,7 @@ struct Menu {
     bool canSetUp;  // shows the buttons for starting at login and uninstalling
     bool startsAtLogin;
     bool follows;
+    std::string followLimit;  // the label while something limits it, otherwise empty
     bool open;
     float progress;  // 0 closed, 1 open
     float awayTime;
