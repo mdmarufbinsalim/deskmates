@@ -3,6 +3,7 @@
 #include "buddy/ball.h"
 #include "buddy/mud.h"
 #include "buddy/scratch_post.h"
+#include "buddy/screen_marks.h"
 #include "buddy/snores.h"
 #include "characters/character.h"
 #include "raylib.h"
@@ -23,6 +24,7 @@ struct Buddy {
     Pose pose;
     Mud mud;
     ScratchPost scratchPost;
+    ScreenMarks screenMarks;
     Ball ball;
     Snores snores;
     Vector2 fetchStart;  // where to bring the ball back to

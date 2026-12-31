@@ -88,16 +88,28 @@ Vector3 mouthPoint(const CharacterModel &model, const Pose &pose, float yaw) {
     return Vector3Transform(model.rig.mouth, headJoint(model.rig, pose, bodyJoint(model.rig, pose, yaw)));
 }
 
+static Matrix limbJoint(const Rig &rig, const Pose &pose, Matrix body, int i) {
+    Matrix limb = joint(attach(rig, pose, rig.limbs[i]), pose.limbs[i],
+                        bendAngle(spineBend(rig, pose), rig.limbs[i]), body);
+    if (i >= 2) return limb;
+    float raise = i == 0 ? pose.armRaise[i] : -pose.armRaise[i];
+    return MatrixMultiply(MatrixRotateZ(raise), limb);
+}
+
+Vector3 pawPoint(const CharacterModel &model, const Pose &pose, float yaw, int paw) {
+    float length = model.rig.hipHeight + model.rig.limbs[paw].y;
+    return Vector3Transform({0, -length, 0}, limbJoint(model.rig, pose, bodyJoint(model.rig, pose, yaw), paw));
+}
+
 void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, bool eyesClosed) {
     const Rig &rig = model.rig;
     const Material &material = model.material;
     Matrix body = bodyJoint(rig, pose, yaw);
-    Bend spine = spineBend(rig, pose);
     Vector2 fall = downhill(rig, pose);
     Matrix slope = MatrixScale(1, 1 - pose.flatten, 1);
     slope.m1 = -fall.x;
     slope.m9 = -fall.y;
-    setBend(material, spine);
+    setBend(material, spineBend(rig, pose));
     DrawMesh(model.body, material, MatrixMultiply(slope, body));
 
     setBend(material, {});
@@ -109,14 +121,7 @@ void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, boo
     DrawMesh(model.tail, material, joint(root, pose.tailPitch, pose.tailYaw, body));
 
     setBend(material, {{0, -1, 0}, {0, 0, 1}, rig.hipHeight * 0.8f, 0.8f, pose.wristBend});
-    for (int i = 0; i < 4; i++) {
-        Matrix limb = joint(attach(rig, pose, rig.limbs[i]), pose.limbs[i],
-                            bendAngle(spine, rig.limbs[i]), body);
-        if (i < 2) {
-            float raise = i == 0 ? pose.armRaise[i] : -pose.armRaise[i];
-            limb = MatrixMultiply(MatrixRotateZ(raise), limb);
-        }
-        DrawMesh(i < 2 ? model.frontLimb : model.backLimb, material, limb);
-    }
+    for (int i = 0; i < 4; i++)
+        DrawMesh(i < 2 ? model.frontLimb : model.backLimb, material, limbJoint(rig, pose, body, i));
     setBend(material, {});
 }

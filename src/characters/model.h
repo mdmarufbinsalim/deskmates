@@ -37,4 +37,6 @@ void drawCharacter(const CharacterModel &model, const Pose &pose, float yaw, boo
 // The back of the neck, where the character is picked up.
 Vector3 gripPoint(const CharacterModel &model, const Pose &pose, float yaw);
 Vector3 headTop(const CharacterModel &model, const Pose &pose, float yaw);
+// The end of a front leg, 0 for the left one.
+Vector3 pawPoint(const CharacterModel &model, const Pose &pose, float yaw, int paw);
 Vector3 mouthPoint(const CharacterModel &model, const Pose &pose, float yaw);

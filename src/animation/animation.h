@@ -21,6 +21,12 @@ const float STROKE_TIME = 0.32f;  // for one paw to rake down
 const float SCRATCH_YAW = 2.1f;  // faces what it scratches, slightly away from the viewer
 Stroke scratchStroke(float time, int paw);
 
+// Scratching the screen: looks at it first, then rakes it with one paw after the other.
+const int SCREEN_STROKES = 3;
+const float SCREEN_RAKE_TIME = 0.24f;  // for one paw to come down
+// How far one of the strokes has come, from 0 to 1. The left paw has the even ones.
+float screenStroke(float time, int stroke);
+
 // Actions a body can't do fall back to idling.
 Pose animateQuadruped(Action action, float time, float stride, const TailStyle &tail);
 // A quadruped with a supple spine that curls up to sleep.

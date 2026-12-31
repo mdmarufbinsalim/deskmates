@@ -13,8 +13,8 @@ There are four types to choose from, some of them in more than one variant:
 | Dog | Biscuit the golden retriever, Dollar the German Shepherd, Duke the Doberman, Storm the husky, Misha the Samoyed | Toffee |
 | Girl | | Sakura |
 
-All variants of a type can do the same things. The cats have a scratching post, and
-the dogs dig, chase their tails and fetch a ball.
+All variants of a type can do the same things. The cats have a scratching post
+and sometimes scratch your screen, and the dogs dig, chase their tails and fetch a ball.
 
 ## Install
 

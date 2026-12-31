@@ -22,6 +22,7 @@ static const ActionInfo ACTIONS[] = {
     {"Dance", 0xe122, 3, 6, 0},
     {"Twirl", 0xe1b0, 3, 6, SPINS},
     {"Scratch", 0xe4f5, 5, 9, MIRRORED},
+    {"Scratch screen", 0xe11d, 6.8f, 6.8f, FACES_VIEWER},
     {"Fetch", 0xe8b6, 1.3f, 1.3f, 0},
     {"Chase ball", 0, TRAVEL_LIMIT, TRAVEL_LIMIT, MOVES_TO_TARGET | ENDS_ON_ARRIVAL},
     {"Pick up ball", 0, 0.5f, 0.5f, KEEPS_FACING},

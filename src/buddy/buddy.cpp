@@ -43,6 +43,7 @@ Buddy createBuddy(const Character &character) {
     buddy.restYaw = 0.6f;
     buddy.mud = loadMud();
     buddy.scratchPost = loadScratchPost();
+    buddy.screenMarks = loadScreenMarks();
     buddy.ball = loadBall();
     buddy.snores = loadSnores();
     startAction(buddy, Action::Idle);
@@ -167,6 +168,7 @@ void updateBuddy(Buddy &buddy, const CharacterModel &model, float dt) {
     const ActionInfo &info = actionInfo(buddy.action);
     float targetYaw = info.has(MOVES_TO_TARGET) ? moveToTarget(buddy, dt)
                       : info.has(KEEPS_FACING)  ? buddy.yaw
+                      : info.has(FACES_VIEWER)  ? 0
                                                 : buddy.restYaw;
     if (buddy.action == Action::Dangle)
         buddy.position = buddy.holdSpot;
@@ -191,6 +193,14 @@ void updateBuddy(Buddy &buddy, const CharacterModel &model, float dt) {
         scratch(buddy.scratchPost, buddy.actionTime, buddy.restYaw < 0 ? -1.0f : 1.0f,
                 buddy.character->scratchTop);
     updateScratchPost(buddy.scratchPost, scratching, dt);
+    // The menu covers the marks, so they go.
+    bool scratchingScreen = buddy.action == Action::ScratchScreen && !buddy.held;
+    if (scratchingScreen) {
+        Vector2 paws[2];
+        for (int i = 0; i < 2; i++) paws[i] = screenOffset(pawPoint(model, buddy.pose, buddy.yaw, i));
+        scratchScreen(buddy.screenMarks, buddy.actionTime, paws);
+    }
+    updateScreenMarks(buddy.screenMarks, scratchingScreen, Vector2Subtract(buddy.position, before), dt);
     updateFetch(buddy, dt);
     updateSnores(buddy.snores, buddy.action == Action::Sleep,
                  screenOffset(headTop(model, buddy.pose, buddy.yaw)), buddy.restYaw < 0 ? -1.0f : 1.0f, dt);

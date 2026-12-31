@@ -3,7 +3,7 @@
 enum class Action {
     Idle, Walk, Run, Sit, Sleep, Hop,
     Pounce, Stretch, Groom, Dig, ChaseTail,
-    Wave, Dance, Twirl, Scratch,
+    Wave, Dance, Twirl, Scratch, ScratchScreen,
     Fetch, FetchChase, FetchPick, FetchCarry, FetchDrop,
     Dangle, Drop,
 };
@@ -23,6 +23,7 @@ enum ActionFlags : unsigned {
     EYES_CLOSED = 1 << 3,
     MIRRORED = 1 << 4,  // animated for facing right, swapped when facing left
     KEEPS_FACING = 1 << 5,  // the way it last moved
+    FACES_VIEWER = 1 << 6,
 };
 
 struct ActionInfo {

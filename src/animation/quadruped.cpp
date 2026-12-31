@@ -185,6 +185,51 @@ static Pose scratch(float time) {
     return pose;
 }
 
+const float SCREEN_LOOK_TIME = 1.9f;
+const float SCREEN_RISE_TIME = 0.45f;
+const float SCREEN_STROKE_TIME = 0.42f;  // from one paw to the next
+const float SCREEN_END = SCREEN_LOOK_TIME + SCREEN_RISE_TIME + SCREEN_STROKES * SCREEN_STROKE_TIME;
+
+float screenStroke(float time, int stroke) {
+    float begin = SCREEN_LOOK_TIME + SCREEN_RISE_TIME + stroke * SCREEN_STROKE_TIME;
+    return Clamp((time - begin) / SCREEN_RAKE_TIME, 0, 1);
+}
+
+// Sits and looks up at the viewer, with the head to one side and then the other.
+static Pose watchScreen(float time) {
+    Pose pose = sit(time);
+    float side = Clamp(sinf(time * 2.9f) * 3, -1, 1);
+    pose.headYaw = 0;
+    pose.headPitch = 0.2f;
+    pose.headTilt = side * 0.3f;
+    return pose;
+}
+
+// Stands up against the glass between it and the viewer.
+static Pose scratchScreen(float time) {
+    if (time < SCREEN_LOOK_TIME || time > SCREEN_END) return watchScreen(time);
+    float reach[2] = {-2.0f, -2.0f};
+    for (int i = 0; i < SCREEN_STROKES; i++) {
+        float down = screenStroke(time, i);
+        if (down > 0) reach[i % 2] = down < 1 || i + 2 >= SCREEN_STROKES || screenStroke(time, i + 1) == 0
+                                         ? -2.0f + 1.7f * down : -2.0f;
+    }
+    float lean = reach[0] - reach[1];
+    Pose pose = {};
+    pose.height = 2.6f;
+    pose.bodyPitch = -1.1f;
+    pose.bodySway = lean * 0.06f;
+    pose.headLevel = 1;
+    pose.headPitch = -0.3f;
+    pose.headTilt = lean * 0.08f;
+    pose.tailYaw = sinf(time * 9) * 0.5f;
+    pose.tailPitch = 0.3f;
+    setLimbs(pose, reach[0], reach[1], 1.1f, 1.1f);
+    // Down and inwards.
+    for (int paw = 0; paw < 2; paw++) pose.armRaise[paw] = Remap(reach[paw], -2, -0.3f, 0.6f, 0.1f);
+    return pose;
+}
+
 // Down on its elbows with the tail up, ready to play.
 static Pose playBow(float time) {
     float wag = sinf(time * 15);
@@ -225,6 +270,7 @@ static Pose dropBall(float time) {
 Pose animateQuadruped(Action action, float time, float stride, const TailStyle &tail) {
     if (action == Action::Scratch) return scratch(time);
     switch (action) {
+        case Action::ScratchScreen: return scratchScreen(time);
         case Action::Walk: return walk(stride, tail);
         case Action::Run: return run(stride);
         case Action::Sit: return sit(time);

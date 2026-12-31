@@ -91,6 +91,7 @@ static App loadApp(int character, const Setup &setup) {
 static void unloadApp(App &app) {
     unloadMud(app.buddy.mud);
     unloadScratchPost(app.buddy.scratchPost);
+    unloadScreenMarks(app.buddy.screenMarks);
     unloadBall(app.buddy.ball);
     unloadSnores(app.buddy.snores);
     unloadMenu(app.menu);
@@ -261,6 +262,7 @@ static void draw(const App &app) {
     else if (!choosing)
         showBuddy(app.buddy, *app.model, buddyCanvas, centre);
     EndBlendMode();
+    if (!choosing) drawScreenMarks(app.buddy.screenMarks, centre);
     EndDrawing();
 }
 
